@@ -1,0 +1,76 @@
+{
+    "misspelled": [
+        {
+            "query_id": 1,
+            "original": "Translation Model Based on Deep Learning",
+            "noisy_query": "Translaton Modle Based on Deep Lerning"
+        },
+        {
+            "query_id": 2,
+            "original": "deep neural network",
+            "noisy_query": "deep nueral netwrok"
+        },
+        {
+            "query_id": 3,
+            "original": "Dynamics Simulation and Density Functional Calculation",
+            "noisy_query": "Dynamcs Simulaton and Densty Functional Calculaton"
+        },
+        {
+            "query_id": 4,
+            "original": "Applications of multivariate data analysis for food",
+            "noisy_query": "Applications of multivariat data analysys for food"
+        },
+        {
+            "query_id": 5,
+            "original": "Object Detection",
+            "noisy_query": "Objct Detecton"
+        },
+        {
+            "query_id": 6,
+            "original": "Super-resolution microscopy and fluorescent probes",
+            "noisy_query": "Super-resolution microscopi and flourescent probes"
+        }
+    ],
+    "wildcard": [
+        {
+            "query_id": 1,
+            "original": "Translation Model Based on Deep Learning",
+            "wildcard_query": "transl* model* based on deep learn*"
+        },
+        {
+            "query_id": 2,
+            "original": "deep neural network",
+            "wildcard_query": "deep neur* net*"
+        },
+        {
+            "query_id": 3,
+            "original": "Dynamics Simulation and Density Functional Calculation",
+            "wildcard_query": "dynam* simul* and dens* function* calcul*"
+        },
+        {
+            "query_id": 4,
+            "original": "Applications of multivariate data analysis for food",
+            "wildcard_query": "applic* of multivar* data analy* for food"
+        },
+        {
+            "query_id": 5,
+            "original": "Object Detection",
+            "wildcard_query": "obj*ct detect*"
+        },
+        {
+            "query_id": 6,
+            "original": "Super-resolution microscopy and fluorescent probes",
+            "wildcard_query": "super-res*lution micros*py and fluoresc* prob*"
+        }
+    ],
+    "single_term_wildcards": [
+        "neur*",
+        "*scopy",
+        "micro*scopy",
+        "*ation*",
+        "fluor*cent",
+        "red*",
+        "pro*ing",
+        "b*"
+    ]
+}
