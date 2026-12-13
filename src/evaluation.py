@@ -1,8 +1,7 @@
-"""محاسبه معیارهای ساده ارزیابی جست‌وجو."""
+"""معیارهای ساده ارزیابی مجموعه نتایج."""
 
-
-def precision_recall_f1(results, relevant):
-    """Precision، Recall و F1 را محاسبه می‌کند."""
+def evaluate_set(results, relevant):
+    """Precision، Recall و F1 برای دو مجموعه."""
     results = set(results)
     relevant = set(relevant)
     correct = len(results.intersection(relevant))
@@ -13,3 +12,7 @@ def precision_recall_f1(results, relevant):
     else:
         f1 = 2 * precision * recall / (precision + recall)
     return {"precision": precision, "recall": recall, "F1": f1}
+
+def precision_recall_f1(results, relevant):
+    """نام جایگزین برای تابع ارزیابی."""
+    return evaluate_set(results, relevant)
