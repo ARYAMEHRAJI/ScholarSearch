@@ -15,6 +15,9 @@ print("تعداد مقاله‌های نگه‌داشته‌شده:", len(docume
 print("تعداد چکیده‌های خالی:", audit["missing_abstracts"])
 print("تعداد ردیف‌های دارای داده در ستون‌های بدون نام:", len(audit["rows_with_extra_data"]))
 print("تعداد ردیف‌های خراب یا اصلاح‌شده:", len(audit["malformed_rows"]))
+print("نمونه داده‌های ستون‌های بدون نام:", audit["rows_with_extra_data"][:30])
+with open("outputs/data_audit.json", "w", encoding="utf-8") as file:
+    json.dump(audit, file, ensure_ascii=False, indent=2)
 print("تعداد تکرارهای یک مقاله:", len(audit["same_paper_duplicates"]))
 print("تعداد شناسه‌های مشترک بین مقاله‌های متفاوت:", len(audit["conflicting_duplicate_ids"]))
 
@@ -303,7 +306,7 @@ with PdfPages("report.pdf") as pdf:
         "Input rows: " + str(audit["input_rows"]),
         "Kept documents: " + str(audit["kept_documents"]),
         "Missing abstracts: " + str(audit["missing_abstracts"]),
-        "Rows with extra columns: " + str(len(audit["malformed_rows_with_extra_data"])),
+        "Rows with extra columns: " + str(len(audit["rows_with_extra_data"])),
         "Same-paper duplicates: " + str(len(audit["same_paper_duplicates"])),
         "Conflicting IDs: " + str(len(audit["conflicting_duplicate_ids"])),
         "Vocabulary size: " + str(len(counts)),
