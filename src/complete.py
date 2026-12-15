@@ -717,9 +717,7 @@ def measure_postings_compression(index):
     report = {}
     for field in ("title", "abstract"):
         raw_bytes = 0
-        vb_bytes = 0
-        gamma_bits = ""
-        all_values = []
+        all_values, doc_gaps, position_gaps = [], [], []
         for term in index[field].keys():
             posting = index[field].get(term, {})
             values = [len(posting)]
@@ -727,25 +725,46 @@ def measure_postings_compression(index):
             for doc_id in sorted(posting):
                 doc_gap = doc_id - previous_doc
                 previous_doc = doc_id
+                doc_gaps.append(doc_gap)
                 positions = sorted(posting[doc_id])
                 values.extend([doc_gap, len(positions)])
                 previous_position = 0
                 for position in positions:
                     gap = position - previous_position
                     previous_position = position
+                    position_gaps.append(gap)
                     values.append(gap)
             all_values.extend(values)
             raw_bytes += len(values) * 4
-            vb_bytes += sum(len(vb_encode_number(value)) for value in values)
-            for value in values:
-                gamma_bits += gamma_encode_number(value + 1)
+
+        vb_data = b"".join(vb_encode_number(value) for value in all_values)
+        start = time.perf_counter()
+        vb_decoded = vb_decode(vb_data)
+        vb_seconds = time.perf_counter() - start
+
+        gamma_bits = "".join(gamma_encode_number(value + 1) for value in all_values)
         gamma_data, padding = _bits_to_bytes(gamma_bits)
+        start = time.perf_counter()
+        gamma_decoded = gamma_decode(gamma_bits)
+        gamma_seconds = time.perf_counter() - start
+
+        doc_vb_bits = sum(len(vb_encode_number(value)) * 8 for value in doc_gaps)
+        pos_vb_bits = sum(len(vb_encode_number(value)) * 8 for value in position_gaps)
+        doc_gamma_bits = sum(len(gamma_encode_number(value + 1)) for value in doc_gaps)
+        pos_gamma_bits = sum(len(gamma_encode_number(value + 1)) for value in position_gaps)
         report[field] = {
             "raw_bytes": raw_bytes,
-            "vb_bytes": vb_bytes,
+            "vb_bytes": len(vb_data),
             "gamma_bytes": len(gamma_data),
             "gamma_bits": len(gamma_bits),
-            "average_bits_per_integer": (len(gamma_bits) / len(all_values)) if all_values else 0,
+            "vb_decode_seconds": vb_seconds,
+            "gamma_decode_seconds": gamma_seconds,
+            "vb_round_trip": vb_decoded == all_values,
+            "gamma_round_trip": gamma_decoded == [value + 1 for value in all_values],
+            "average_vb_bits_per_doc_gap": doc_vb_bits / len(doc_gaps) if doc_gaps else 0,
+            "average_vb_bits_per_position_gap": pos_vb_bits / len(position_gaps) if position_gaps else 0,
+            "average_gamma_bits_per_doc_gap": doc_gamma_bits / len(doc_gaps) if doc_gaps else 0,
+            "average_gamma_bits_per_position_gap": pos_gamma_bits / len(position_gaps) if position_gaps else 0,
             "integer_count": len(all_values)
         }
     return report
