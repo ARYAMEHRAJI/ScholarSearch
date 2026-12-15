@@ -1,6 +1,6 @@
 # # اجرای پروژه ScholarSearch
 import json, os, time
-from src.complete import load_collection, load_json, count_words, make_stopword_sets, build_index, build_memory_index, load_index, boolean_search, expand_wildcard, correct_query, evaluate_set, heaps_data, fit_heaps, dictionary_size_report, measure_postings_compression
+from src.complete import load_collection, load_json, tokenize, count_words, make_stopword_sets, build_index, build_memory_index, load_index, boolean_search, expand_wildcard, correct_query, evaluate_set, heaps_data, fit_heaps, dictionary_size_report, measure_postings_compression
 
 # # مسیر فایل‌های استاد
 DATA = "data"
@@ -23,6 +23,37 @@ stopword_sets, _ = make_stopword_sets(documents)
 print("تعداد واژه‌های یکتا:", len(counts))
 print("واژه‌های پرتکرار S1:", list(counts.most_common(30)))
 print("واژه‌های S2:", [(w, counts[w]) for w in sorted(stopword_sets["S2"])])
+
+# # بررسی باقی‌ماندن واژه‌های پرس‌وجو در چهار سیاست
+validation = load_json(VALIDATION_PATH)
+survival = {}
+for policy, stopwords in stopword_sets.items():
+    survival[policy] = {}
+    for query in validation:
+        terms = tokenize(query.strip())
+        survival[policy][query.strip()] = [term for term in terms if term not in stopwords]
+with open("outputs/stopword_survival.json", "w", encoding="utf-8") as file:
+    json.dump(survival, file, ensure_ascii=False, indent=2)
+
+# # مقایسه ریشه‌یابی و Lemmatization
+normalization_report = {}
+try:
+    from nltk.stem import PorterStemmer, WordNetLemmatizer
+    stemmer = PorterStemmer()
+    lemmatizer = WordNetLemmatizer()
+    all_words = list(counts.keys())
+    normalization_report["no_normalization_vocabulary"] = len(set(all_words))
+    normalization_report["porter_vocabulary"] = len(set(stemmer.stem(word) for word in all_words))
+    try:
+        normalization_report["wordnet_vocabulary"] = len(set(lemmatizer.lemmatize(word) for word in all_words))
+        normalization_report["wordnet_status"] = "success"
+    except LookupError:
+        normalization_report["wordnet_status"] = "WordNet corpus is not installed"
+except ImportError:
+    normalization_report["nltk_status"] = "Install nltk to run this comparison"
+with open("outputs/normalization_report.json", "w", encoding="utf-8") as file:
+    json.dump(normalization_report, file, ensure_ascii=False, indent=2)
+
 
 # # ساخت نمودار Zipf و Heaps
 os.makedirs("outputs", exist_ok=True)
