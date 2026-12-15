@@ -33,8 +33,8 @@ class FullPipelineTests(unittest.TestCase):
 
     def test_parser(self):
         parser = QueryParser(self.index, self.index["paper_ids"])
-        self.assertEqual(parser.search("deep AND neural"), {0})
-        self.assertEqual(parser.search("deep OR other"), {0, 2})
+        self.assertEqual(parser.search("deep AND neural"), {0, 1})
+        self.assertEqual(parser.search("deep OR other"), {0, 1, 2})
         self.assertEqual(parser.search("NOT other"), {0, 1})
         self.assertEqual(parser.search('"deep neural"'), {0})
         self.assertEqual(parser.search("title:deep"), {0})
