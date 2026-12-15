@@ -427,8 +427,13 @@ def expand_wildcard(index, pattern, method="permuterm"):
     else:
         grams = set()
         marked_parts = pattern.split("*")
-        for part in marked_parts:
-            padded = "$" + part + "$"
+        for part_number, part in enumerate(marked_parts):
+            if not part:
+                continue
+            # فقط ابتدای الگو و انتهای الگو مرز واقعی واژه هستند.
+            padded = ("$" if part_number == 0 else "") + part
+            if part_number == len(marked_parts) - 1:
+                padded += "$"
             grams.update(padded[i:i+3] for i in range(max(0, len(padded)-2)))
         gram_index = build_kgram(vocabulary)
         if grams:
