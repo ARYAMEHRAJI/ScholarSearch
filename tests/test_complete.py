@@ -5,7 +5,7 @@ import shutil
 from src.complete import (
     preprocess, vb_encode_number, vb_decode, gamma_encode_number,
     gamma_decode, evaluate_set, build_memory_index, boolean_search,
-    phrase_search, expand_wildcard, correct_query, save_index, load_index, generate_synthetic_typos, proximity_search
+    phrase_search, expand_wildcard, correct_query, save_index, load_index, generate_synthetic_typos, proximity_search, dictionary_size_report, measure_postings_compression
 )
 
 class CompleteTests(unittest.TestCase):
@@ -59,6 +59,13 @@ class CompleteTests(unittest.TestCase):
     def test_synthetic_training_size(self):
         pairs = generate_synthetic_typos(self.index["surface"], 300, 42)
         self.assertEqual(len(pairs), 300)
+
+
+    def test_compression_reports(self):
+        sizes = dictionary_size_report(self.index["surface"])
+        self.assertIn("front_coding_k_4", sizes)
+        report = measure_postings_compression(self.index)
+        self.assertGreater(report["title"]["vb_bytes"], 0)
 
     def test_metrics(self):
         result = evaluate_set(["A", "B"], ["A"])
