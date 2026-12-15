@@ -318,7 +318,7 @@ def proximity_search(index, first, second, distance, field="both"):
     return answer
 
 # # موتور جست‌وجوی بولی
-_TOKEN = re.compile(r'"[^"]*"|\(|\)|/\\d+|\\bAND\\b|\\bOR\\b|\\bNOT\\b|title:|abstract:|[a-zA-Z0-9*.-]+', re.I)
+_TOKEN = re.compile(r'"[^"]*"|\(|\)|/\d+|\bAND\b|\bOR\b|\bNOT\b|title:|abstract:|[a-zA-Z0-9*.-]+', re.I)
 
 def _query_tokens(query):
     return _TOKEN.findall(normalize(query))
