@@ -666,6 +666,85 @@ def correct_query(index, query, threshold=0.2, lambda_weight=1.0):
         fixed.append(candidates[0])
     return " ".join(fixed)
 
+# # اندازه واژه‌نامه و فشرده‌سازی postingها
+def dictionary_size_report(vocabulary, document_frequencies=None, block_sizes=(4, 8, 16)):
+    words = sorted(vocabulary)
+    count = len(words)
+    frequencies = document_frequencies or {}
+    fixed_width = count * (20 + 4 + 4)
+    dictionary_string = "".join(words).encode("utf-8")
+    string_length = len(dictionary_string)
+    pointer_width = max(1, math.ceil(math.log2(max(2, string_length)) / 8))
+    plain_string_size = string_length + count * (pointer_width + 8)
+    report = {"fixed_width": fixed_width, "dictionary_string": plain_string_size}
+    for block_size in block_sizes:
+        blocks = [words[i:i+block_size] for i in range(0, count, block_size)]
+        block_text = []
+        front_text = []
+        for block in blocks:
+            block_text.append("".join(block))
+            previous = ""
+            encoded_block = ""
+            for word in block:
+                common = 0
+                while common < min(len(previous), len(word)) and previous[common] == word[common]:
+                    common += 1
+                encoded_block += word[common:]
+                previous = word
+            front_text.append(encoded_block)
+        blocked_bytes = sum(len(x.encode("utf-8")) for x in block_text)
+        front_bytes = sum(len(x.encode("utf-8")) for x in front_text)
+        block_pointer_width = max(1, math.ceil(math.log2(max(2, blocked_bytes)) / 8))
+        report["blocking_k_" + str(block_size)] = (
+            blocked_bytes + len(blocks) * block_pointer_width + count * (pointer_width + 8)
+        )
+        report["front_coding_k_" + str(block_size)] = (
+            front_bytes + len(blocks) * block_pointer_width + count * (pointer_width + 8)
+        )
+    return report
+
+def _bits_to_bytes(bits):
+    padding = (-len(bits)) % 8
+    padded = bits + ("0" * padding)
+    return bytes(int(padded[i:i+8], 2) for i in range(0, len(padded), 8)), padding
+
+def measure_postings_compression(index):
+    report = {}
+    for field in ("title", "abstract"):
+        raw_bytes = 0
+        vb_bytes = 0
+        gamma_bits = ""
+        all_values = []
+        for term in index[field].keys():
+            posting = index[field].get(term, {})
+            values = [len(posting)]
+            previous_doc = 0
+            for doc_id in sorted(posting):
+                doc_gap = doc_id - previous_doc
+                previous_doc = doc_id
+                positions = sorted(posting[doc_id])
+                values.extend([doc_gap, len(positions)])
+                previous_position = 0
+                for position in positions:
+                    gap = position - previous_position
+                    previous_position = position
+                    values.append(gap)
+            all_values.extend(values)
+            raw_bytes += len(values) * 4
+            vb_bytes += sum(len(vb_encode_number(value)) for value in values)
+            for value in values:
+                gamma_bits += gamma_encode_number(value + 1)
+        gamma_data, padding = _bits_to_bytes(gamma_bits)
+        report[field] = {
+            "raw_bytes": raw_bytes,
+            "vb_bytes": vb_bytes,
+            "gamma_bytes": len(gamma_data),
+            "gamma_bits": len(gamma_bits),
+            "average_bits_per_integer": (len(gamma_bits) / len(all_values)) if all_values else 0,
+            "integer_count": len(all_values)
+        }
+    return report
+
 # # آمار ارزیابی و نمودارها
 def zipf_data(counts):
     return sorted(counts.values(), reverse=True)
