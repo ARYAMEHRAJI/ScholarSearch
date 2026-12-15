@@ -497,8 +497,8 @@ def boolean_search(index, query):
         if "*" in token and "-" in token:
             parts = token.split("-")
             if len(parts) == 2:
-                left_words = expand_wildcard(index, parts[0], "kgram")
-                right_words = expand_wildcard(index, parts[1], "kgram")
+                left_words = expand_wildcard_terms(index, parts[0], "kgram")
+                right_words = expand_wildcard_terms(index, parts[1], "kgram")
                 papers = set()
                 for left_word in left_words:
                     for right_word in right_words:
