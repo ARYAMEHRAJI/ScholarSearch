@@ -1,6 +1,6 @@
 # # اجرای پروژه ScholarSearch
 import json, os, time
-from src.complete import load_collection, load_json, tokenize, count_words, make_stopword_sets, build_index, build_memory_index, load_index, boolean_search, expand_wildcard, correct_query, evaluate_set, heaps_data, fit_heaps, dictionary_size_report, measure_postings_compression
+from src.complete import load_collection, load_json, tokenize, count_words, make_stopword_sets, build_index, build_memory_index, load_index, boolean_search, expand_wildcard, correct_query, evaluate_set, heaps_data, fit_heaps, dictionary_size_report, measure_postings_compression, train_noisy_channel
 
 # # مسیر فایل‌های استاد
 DATA = "data"
@@ -145,11 +145,12 @@ for query, relevant in validation.items():
 
 # # ارزیابی اصلاح غلط املایی
 correction_report = []
+noisy_model = train_noisy_channel(loaded['surface'], 300, 42)
 validation_by_clean_query = {key.strip(): value for key, value in validation.items()}
 for item in tolerant.get("misspelled", []):
     original = item["original"].strip()
     noisy = item["noisy_query"].strip()
-    fixed = correct_query(loaded, noisy)
+    fixed = correct_query(loaded, noisy, model=noisy_model)
     original_words = tokenize(original)
     fixed_words = tokenize(fixed)
     correct_words = sum(1 for a, b in zip(original_words, fixed_words) if a == b)
@@ -168,6 +169,37 @@ for item in tolerant.get("misspelled", []):
     })
 with open("outputs/correction_report.json", "w", encoding="utf-8") as file:
     json.dump(correction_report, file, ensure_ascii=False, indent=2)
+
+# # بررسی دقت با آستانه و وزن‌های مختلف
+threshold_values = [0.1, 0.2, 0.3]
+lambda_values = [0.0, 0.5, 1.0, 2.0]
+parameter_report = {}
+for threshold in threshold_values:
+    for weight in lambda_values:
+        correct = 0
+        total = 0
+        for item in tolerant.get("misspelled", []):
+            original_words = tokenize(item["original"])
+            fixed_words = tokenize(correct_query(
+                loaded, item["noisy_query"], threshold, weight, noisy_model
+            ))
+            total += len(original_words)
+            correct += sum(1 for a, b in zip(original_words, fixed_words) if a == b)
+        parameter_report[str(threshold) + "_" + str(weight)] = correct / total if total else 0
+with open("outputs/correction_parameters.json", "w", encoding="utf-8") as file:
+    json.dump(parameter_report, file, ensure_ascii=False, indent=2)
+
+# # نمودار حساسیت اصلاح غلط املایی
+plt.figure()
+for threshold in threshold_values:
+    values = [parameter_report[str(threshold) + "_" + str(weight)] for weight in lambda_values]
+    plt.plot(lambda_values, values, marker="o", label="tau=" + str(threshold))
+plt.xlabel("Lambda")
+plt.ylabel("Word correction accuracy")
+plt.legend()
+plt.title("Spelling correction: threshold and prior weight")
+plt.savefig("outputs/correction_sensitivity.png", dpi=160, bbox_inches="tight")
+plt.close()
 
 # # آزمون هشت الگوی تک‌واژه‌ای Wildcard
 wildcard_checks = {}
@@ -235,7 +267,7 @@ robustness_report = []
 for item in tolerant.get("misspelled", []):
     original = item["original"].strip()
     noisy = item["noisy_query"].strip()
-    fixed = correct_query(loaded, noisy)
+    fixed = correct_query(loaded, noisy, model=noisy_model)
     relevant = validation_by_clean_query.get(original, [])
     wildcard_item = next((x for x in tolerant.get("wildcard", [])
                           if x["original"].strip() == original), None)
