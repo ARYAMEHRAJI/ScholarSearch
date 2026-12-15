@@ -13,7 +13,7 @@ import unicodedata
 import heapq
 from collections import Counter, defaultdict
 
-# # پیش‌پردازش متن
+# #پیش‌پردازش_متن
 def normalize(text):
     text = unicodedata.normalize("NFKC", str(text or "")).casefold()
     return text.replace("’", "'").replace("–", "-").replace("—", "-")
@@ -25,7 +25,7 @@ def tokenize(text):
 def preprocess(text):
     return [(word, position) for position, word in enumerate(tokenize(text))]
 
-# # خواندن و پاک‌سازی داده‌ها
+# #خواندن_و_پاک‌سازی_داده‌ها
 def load_json(path):
     with open(path, encoding="utf-8") as file:
         return json.load(file)
@@ -91,7 +91,7 @@ def load_collection(csv_path, validation_path=None):
     }
     return kept
 
-# # آمار واژگان و سیاست‌های حذف واژه
+# #آمار_واژگان_و_سیاست‌های_حذف_واژه
 def count_words(documents):
     counts = Counter()
     for doc in documents:
@@ -106,7 +106,7 @@ def make_stopword_sets(documents, english_stopwords=None):
     s3 = set(english_stopwords or [])
     return {"S0": set(), "S1": s1, "S2": s2, "S3": s3}, counts
 
-# # ساخت ایندکس مکانی در حافظه
+# #ساخت_ایندکس_مکانی_در_حافظه
 def build_memory_index(documents, stopwords=None, stemmer=None):
     stopwords = stopwords or set()
     index = {"title": defaultdict(dict), "abstract": defaultdict(dict),
@@ -204,7 +204,7 @@ def build_index(documents, out_dir=None, memory_budget=100000, stopwords=None, s
     save_index(merged, out_dir)
     return merged
 
-# # کدگذاری اعداد
+# #کدگذاری_اعداد
 def vb_encode_number(number):
     if number < 0:
         raise ValueError("عدد منفی قابل کدگذاری نیست")
@@ -257,7 +257,7 @@ def to_gaps(numbers):
         previous = number
     return gaps
 
-# # ذخیره‌سازی باینری و بارگذاری تنبل
+# #ذخیره‌سازی_باینری_و_بارگذاری_تنبل
 class LazyField:
     """دیکشنری postingها را فقط هنگام درخواست هر واژه از فایل می‌خواند."""
     def __init__(self, path, dictionary):
@@ -354,7 +354,7 @@ def load_index(index_dir):
         index[field] = LazyField(path, metadata["dictionaries"][field])
     return index
 
-# # جست‌وجوی عبارتی و مجاورت
+# #جست‌وجوی_عبارتی_و_مجاورت
 def _term_docs(index, term, field):
     fields = ("title", "abstract") if field == "both" else (field,)
     found = set()
@@ -394,7 +394,7 @@ def proximity_search(index, first, second, distance, field="both"):
             answer.append(index["paper_ids"][doc])
     return answer
 
-# # موتور جست‌وجوی بولی
+# #موتور_جست‌وجوی_بولی
 _TOKEN = re.compile(r'"[^"]*"|\(|\)|/\d+|\bAND\b|\bOR\b|\bNOT\b|title:|abstract:|[a-zA-Z0-9*.-]+', re.I)
 
 def _query_tokens(query):
@@ -501,7 +501,7 @@ def _ids_from_papers(index, papers):
     wanted = set(papers)
     return [doc for doc, paper_id in index["paper_ids"].items() if paper_id in wanted]
 
-# # ارزیابی نتایج
+# #ارزیابی_نتایج
 def evaluate_set(results, relevant):
     results, relevant = set(results), set(relevant)
     correct = len(results & relevant)
@@ -510,7 +510,7 @@ def evaluate_set(results, relevant):
     f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0
     return {"precision": precision, "recall": recall, "F1": f1}
 
-# # جست‌وجوی تقریبی
+# #جست‌وجوی_تقریبی
 def build_permuterm(vocabulary):
     rotations = []
     for word in vocabulary:
@@ -577,7 +577,7 @@ def _jaccard(first, second):
     a, b = _ngrams(first), _ngrams(second)
     return len(a & b) / len(a | b) if a | b else 1.0
 
-# # مدل احتمالاتی اصلاح غلط املایی
+# #مدل_احتمالاتی_اصلاح_غلط_املایی
 def _edit_signature(correct, typo):
     if len(correct) == len(typo) + 1:
         for i in range(len(correct)):
@@ -672,7 +672,7 @@ def correct_query(index, query, threshold=0.2, lambda_weight=1.0, model=None):
         fixed.append(candidates[0])
     return " ".join(fixed)
 
-# # اندازه واژه‌نامه و فشرده‌سازی postingها
+# #اندازه_واژه‌نامه_و_فشرده‌سازی_postingها
 def dictionary_size_report(vocabulary, document_frequencies=None, block_sizes=(4, 8, 16)):
     words = sorted(vocabulary)
     count = len(words)
@@ -770,7 +770,7 @@ def measure_postings_compression(index):
         }
     return report
 
-# # آمار ارزیابی و نمودارها
+# #آمار_ارزیابی_و_نمودارها
 def zipf_data(counts):
     return sorted(counts.values(), reverse=True)
 
