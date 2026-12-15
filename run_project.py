@@ -1,6 +1,6 @@
 # #اجرای_پروژه_ScholarSearch
 import json, os, time
-from src.complete import load_collection, load_json, tokenize, count_words, make_stopword_sets, build_index, build_memory_index, load_index, boolean_search, expand_wildcard, correct_query, evaluate_set, heaps_data, fit_heaps, dictionary_size_report, measure_postings_compression, train_noisy_channel
+from src.complete import load_collection, load_json, tokenize, count_words, make_stopword_sets, build_index, build_memory_index, load_index, boolean_search, expand_wildcard, expand_wildcard_terms, correct_query, evaluate_set, heaps_data, fit_heaps, dictionary_size_report, measure_postings_compression, train_noisy_channel
 
 # #مسیر_فایل‌های_استاد
 DATA = "data"
@@ -209,8 +209,8 @@ plt.close()
 # #آزمون_هشت_الگوی_تک‌واژه‌ای_Wildcard
 wildcard_checks = {}
 for pattern in tolerant.get("single_term_wildcards", []):
-    permuterm_terms = expand_wildcard(loaded, pattern, "permuterm")
-    kgram_terms = expand_wildcard(loaded, pattern, "kgram")
+    permuterm_terms = expand_wildcard_terms(loaded, pattern, "permuterm")
+    kgram_terms = expand_wildcard_terms(loaded, pattern, "kgram")
     wildcard_checks[pattern] = {
         "permuterm_count": len(permuterm_terms),
         "kgram_count": len(kgram_terms),
