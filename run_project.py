@@ -143,24 +143,77 @@ for query, relevant in validation.items():
             results.setdefault(run_name, {})[clean_query] = found
             metrics.setdefault(run_name, {})[clean_query] = {"count": len(found), **evaluate_set(found, relevant)}
 
-# # اجرای پرس‌وجوهای غلط املایی
+# # ارزیابی اصلاح غلط املایی
+correction_report = []
+validation_by_clean_query = {key.strip(): value for key, value in validation.items()}
 for item in tolerant.get("misspelled", []):
+    original = item["original"].strip()
     noisy = item["noisy_query"].strip()
     fixed = correct_query(loaded, noisy)
-    results.setdefault("noisy_and_both", {})[noisy] = boolean_search(loaded, " AND ".join(noisy.split()))
-    results.setdefault("corrected_and_both", {})[noisy] = boolean_search(loaded, " AND ".join(fixed.split()))
+    original_words = tokenize(original)
+    fixed_words = tokenize(fixed)
+    correct_words = sum(1 for a, b in zip(original_words, fixed_words) if a == b)
+    accuracy = correct_words / len(original_words) if original_words else 0
+    relevant = validation_by_clean_query.get(original, [])
+    noisy_results = boolean_search(loaded, " AND ".join(noisy.split()))
+    fixed_results = boolean_search(loaded, " AND ".join(fixed.split()))
+    results.setdefault("noisy_and_both", {})[noisy] = noisy_results
+    results.setdefault("corrected_and_both", {})[noisy] = fixed_results
+    correction_report.append({
+        "original": original, "noisy": noisy, "corrected": fixed,
+        "word_accuracy": accuracy,
+        "miscorrections": [b for a, b in zip(original_words, fixed_words) if a != b],
+        "noisy_metrics": evaluate_set(noisy_results, relevant),
+        "corrected_metrics": evaluate_set(fixed_results, relevant)
+    })
+with open("outputs/correction_report.json", "w", encoding="utf-8") as file:
+    json.dump(correction_report, file, ensure_ascii=False, indent=2)
 
-# # اجرای پرس‌وجوهای Wildcard
+# # آزمون هشت الگوی تک‌واژه‌ای Wildcard
+wildcard_checks = {}
+for pattern in tolerant.get("single_term_wildcards", []):
+    permuterm_terms = expand_wildcard(loaded, pattern, "permuterm")
+    kgram_terms = expand_wildcard(loaded, pattern, "kgram")
+    wildcard_checks[pattern] = {
+        "permuterm_count": len(permuterm_terms),
+        "kgram_count": len(kgram_terms),
+        "same_results": permuterm_terms == kgram_terms
+    }
+    if permuterm_terms != kgram_terms:
+        raise AssertionError("خروجی دو روش Wildcard یکسان نیست: " + pattern)
+with open("outputs/wildcard_checks.json", "w", encoding="utf-8") as file:
+    json.dump(wildcard_checks, file, ensure_ascii=False, indent=2)
+
+# # اجرای پرس‌وجوهای چندواژه‌ای Wildcard
+wildcard_report = []
 for item in tolerant.get("wildcard", []):
     query = item["wildcard_query"].strip()
-    slots = []
+    slots, slot_counts = [], []
     for pattern in query.split():
-        if "*" in pattern:
+        if "*" in pattern and "-" in pattern:
+            subpatterns = pattern.split("-")
+            subslots = []
+            for subpattern in subpatterns:
+                matches = expand_wildcard(loaded, subpattern, "kgram")
+                slot_counts.append(len(matches))
+                subslots.append("(" + " OR ".join(matches) + ")" if matches else "(notfound)")
+            slots.append("(" + " AND ".join(subslots) + ")")
+        elif "*" in pattern:
             matches = expand_wildcard(loaded, pattern, "kgram")
+            slot_counts.append(len(matches))
             slots.append("(" + " OR ".join(matches) + ")" if matches else "(notfound)")
         else:
             slots.append(pattern)
-    results.setdefault("wildcard_and_both", {})[query] = boolean_search(loaded, " AND ".join(slots))
+    expression = " AND ".join(slots)
+    found = boolean_search(loaded, expression)
+    results.setdefault("wildcard_and_both", {})[query] = found
+    relevant = validation_by_clean_query.get(item["original"].strip(), [])
+    wildcard_report.append({
+        "query": query, "expanded_terms_per_slot": slot_counts,
+        "result_count": len(found), "metrics": evaluate_set(found, relevant)
+    })
+with open("outputs/wildcard_report.json", "w", encoding="utf-8") as file:
+    json.dump(wildcard_report, file, ensure_ascii=False, indent=2)
 
 # # ذخیره نتایج
 with open("results.json", "w", encoding="utf-8") as file:
