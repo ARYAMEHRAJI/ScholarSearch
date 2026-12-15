@@ -6,22 +6,22 @@
 # # نصب_و_آماده‌سازی
 Python 3.10 یا جدیدتر نصب باشد. در پوشه اصلی مخزن اجرا کنید:
 
-\`\`\`bash
+~~~bash
 python -m pip install -r requirements.txt
 python -c "import nltk; nltk.download('stopwords'); nltk.download('wordnet')"
-\`\`\`
+~~~
 
 # # اجرای_آزمون‌ها
-\`\`\`bash
+~~~bash
 python -m unittest discover -s tests -v
-\`\`\`
+~~~
 
 # # اجرای_پروژه
 فایل‌های استاد در پوشه data قرار دارند. برای ساخت ایندکس و اجرای آزمایش‌ها:
 
-\`\`\`bash
+~~~bash
 python run_project.py
-\`\`\`
+~~~
 
 # # خروجی‌ها
 - results.json: مجموعه نتایج جست‌وجو
