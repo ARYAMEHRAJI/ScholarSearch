@@ -13,7 +13,8 @@ documents = load_collection(CSV_PATH, VALIDATION_PATH)
 audit = load_collection.audit
 print("تعداد مقاله‌های نگه‌داشته‌شده:", len(documents))
 print("تعداد چکیده‌های خالی:", audit["missing_abstracts"])
-print("تعداد ردیف‌های دارای ستون اضافی:", len(audit["malformed_rows_with_extra_data"]))
+print("تعداد ردیف‌های دارای داده در ستون‌های بدون نام:", len(audit["rows_with_extra_data"]))
+print("تعداد ردیف‌های خراب یا اصلاح‌شده:", len(audit["malformed_rows"]))
 print("تعداد تکرارهای یک مقاله:", len(audit["same_paper_duplicates"]))
 print("تعداد شناسه‌های مشترک بین مقاله‌های متفاوت:", len(audit["conflicting_duplicate_ids"]))
 
@@ -31,6 +32,7 @@ print("واژه‌های پرتکرار S1:", list(counts.most_common(30)))
 print("واژه‌های S2:", [(w, counts[w]) for w in sorted(stopword_sets["S2"])])
 
 # #بررسی_باقی‌ماندن_واژه‌های_پرس‌وجو_در_چهار_سیاست
+os.makedirs("outputs", exist_ok=True)
 validation = load_json(VALIDATION_PATH)
 survival = {}
 for policy, stopwords in stopword_sets.items():
