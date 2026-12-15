@@ -5,7 +5,7 @@ import shutil
 from src.complete import (
     preprocess, vb_encode_number, vb_decode, gamma_encode_number,
     gamma_decode, evaluate_set, build_memory_index, boolean_search,
-    phrase_search, expand_wildcard, correct_query, save_index, load_index
+    phrase_search, expand_wildcard, correct_query, save_index, load_index, generate_synthetic_typos, proximity_search
 )
 
 class CompleteTests(unittest.TestCase):
@@ -51,6 +51,14 @@ class CompleteTests(unittest.TestCase):
             self.assertEqual(boolean_search(loaded, "title:object AND detection"), ["B"])
         finally:
             shutil.rmtree(folder)
+
+
+    def test_proximity(self):
+        self.assertEqual(proximity_search(self.index, "deep", "networks", 1, "title"), ["A"])
+
+    def test_synthetic_training_size(self):
+        pairs = generate_synthetic_typos(self.index["surface"], 300, 42)
+        self.assertEqual(len(pairs), 300)
 
     def test_metrics(self):
         result = evaluate_set(["A", "B"], ["A"])
