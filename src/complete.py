@@ -110,7 +110,8 @@ def make_stopword_sets(documents, english_stopwords=None):
 def build_memory_index(documents, stopwords=None, stemmer=None):
     stopwords = stopwords or set()
     index = {"title": defaultdict(dict), "abstract": defaultdict(dict),
-             "paper_ids": {}, "surface": set(), "documents": documents}
+             "paper_ids": {}, "surface": set(), "documents": documents,
+             "term_frequency": dict(count_words(documents))}
     for doc in documents:
         doc_id = doc["docID"]
         index["paper_ids"][doc_id] = doc["paperId"]
