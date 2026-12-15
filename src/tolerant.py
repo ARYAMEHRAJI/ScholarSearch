@@ -34,13 +34,20 @@ def expand_permuterm(vocabulary, pattern):
     return wildcard_brute_force(set(word for key, word in rotations), pattern)
 
 def expand_kgram(vocabulary, pattern, index=None, k=3):
-    """کاندیداها را با k-gram محدود و در پایان دقیق فیلتر می‌کند."""
+    """با k-gram کاندیداها را کم می‌کند و در پایان الگو را دقیق کنترل می‌کند."""
     if index is None:
         index = build_kgram(vocabulary, k)
     pieces = pattern.split("*")
     grams = set()
-    for piece in pieces:
-        marked = "$" + piece + "$"
+    for number, piece in enumerate(pieces):
+        if len(piece) < k:
+            continue
+        if number == 0:
+            marked = "$" + piece
+        elif number == len(pieces) - 1:
+            marked = piece + "$"
+        else:
+            marked = piece
         for position in range(max(0, len(marked) - k + 1)):
             grams.add(marked[position:position + k])
     if not grams:
@@ -48,7 +55,7 @@ def expand_kgram(vocabulary, pattern, index=None, k=3):
     else:
         lists = [index.get(gram, set()) for gram in grams]
         candidates = set.intersection(*map(set, lists)) if lists else set(vocabulary)
-    return sorted(set(wildcard_brute_force(candidates, pattern)))
+    return sorted(wildcard_brute_force(candidates, pattern))
 
 def damerau_levenshtein(first, second):
     """فاصله ویرایشی با پشتیبانی از جابه‌جایی دو حرف کنار هم."""
