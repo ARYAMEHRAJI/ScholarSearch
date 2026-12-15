@@ -34,7 +34,7 @@ jobs:
       - name: Prepare submission archive
         run: |
           mv ScholarSearch.executed.ipynb ScholarSearch.ipynb
-          zip -r MIR_CA_ScholarSearch.zip src tests ScholarSearch.ipynb results.json README.md report.pdf outputs
+          zip -r MIR_CA_ScholarSearch.zip src tests ScholarSearch.ipynb results.json README.md report.pdf outputs/*.json outputs/*.png
       - name: Save generated reports
         uses: actions/upload-artifact@v4
         with:
