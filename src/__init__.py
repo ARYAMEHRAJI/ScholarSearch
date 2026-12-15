@@ -5,5 +5,6 @@ from .complete import (
     boolean_search, expand_wildcard, correct_query, evaluate_set,
     build_memory_index, make_stopword_sets, count_words,
     phrase_search, proximity_search, vb_encode_number, vb_decode,
-    gamma_encode_number, gamma_decode, to_gaps, fit_heaps, heaps_data
+    gamma_encode_number, gamma_decode, to_gaps, fit_heaps, heaps_data,
+    dictionary_size_report, measure_postings_compression, train_noisy_channel
 )
