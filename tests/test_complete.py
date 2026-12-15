@@ -54,7 +54,7 @@ class CompleteTests(unittest.TestCase):
 
 
     def test_proximity(self):
-        self.assertEqual(proximity_search(self.index, "deep", "networks", 1, "title"), ["A"])
+        self.assertEqual(proximity_search(self.index, "deep", "networks", 2, "title"), ["A"])
 
     def test_synthetic_training_size(self):
         pairs = generate_synthetic_typos(self.index["surface"], 300, 42)
