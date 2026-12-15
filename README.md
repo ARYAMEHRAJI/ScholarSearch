@@ -1,66 +1,50 @@
-# ScholarSearch | تکلیف عملی بازیابی اطلاعات
+# ScholarSearch — پروژه عملی بازیابی اطلاعات
 
-موتور جست‌وجوی آموزشی برای مجموعه مقالات علمی. کدها تا حد ممکن با دستورهای ساده پایتون نوشته شده‌اند.
+این پروژه یک موتور بازیابی اطلاعات آموزشی برای مجموعه مقالات علمی استاد است. کدها تا حد ممکن ساده و قابل توضیح نوشته شده‌اند.
 
-## وضعیت فعلی
+## فایل‌های داده
+فایل‌های اصلی استاد در پوشه data قرار دارند:
+- data.csv
+- validation.json
+- tolerant_queries.json
+- MIR_Assignment1.pdf (صورت تکلیف)
 
-این مخزن در حال توسعه است و هنوز نسخه نهایی تحویل نیست. پیاده‌سازی‌های پایه در دسترس‌اند:
+## نصب و اجرای کامل
+Python 3.10 یا جدیدتر لازم است.
 
-- پیش‌پردازش متن و موقعیت واژه‌ها
-- شمارش واژه‌ها و چهارچوب سیاست‌های Stopword
-- ایندکس مکانی جداگانه عنوان و چکیده
-- ساخت بلوک‌های SPIMI و ادغام k-way با heapq
-- کدگذاری و رمزگشایی Variable Byte و Gamma
-- معیارهای Precision، Recall و F1
-- پایه Permuterm، K-gram و فاصله Damerau-Levenshtein
+    python -m pip install -r requirements.txt
+    python run_project.py
 
-## ساختار
+خروجی‌ها در پوشه outputs ساخته می‌شوند:
+- results.json: نتایج عددی واقعی اجرای پروژه
+- report.pdf و report.txt: گزارش
+- zipf.png و heaps.png: نمودارها
+- index.bin: ایندکس سریال‌شده
+- index.jsonl و index.jsonl.offsets.json: ذخیره‌سازی gap-based و بازیابی تنبل postingها
+- ScholarSearch_Submission.zip: بسته نهایی پروژه
 
-```
-ScholarSearch/
-├── data/                 # فایل‌های ورودی استاد
-├── src/
-│   ├── scholarsearch.py
-│   ├── spimi.py
-│   ├── compression.py
-│   ├── evaluation.py
-│   └── tolerant.py
-├── tests/
-├── ScholarSearch.ipynb
-├── report_template.md
-├── requirements.txt
-└── README.md
-```
+## اجرای آزمون‌ها
 
-## فایل‌های ورودی موردنیاز
+    python -m unittest discover -s tests -v
 
-این سه فایل باید در پوشه `data/` قرار بگیرند:
+## اجزای پیاده‌سازی
+1. نرمال‌سازی، Tokenization و حفظ موقعیت واژه‌ها
+2. چهار سیاست Stopword با برچسب‌های S0 تا S3
+3. Stemming و Lemmatization آموزشی و قاعده‌محور
+4. آمار توزیع واژه‌ها و نمودارهای Zipf و Heaps
+5. ساخت و ادغام بلوک‌های SPIMI با سه اندازه بلوک
+6. چهار نمایش دیکشنری: آرایه مرتب، جدول درهم‌سازی، بلوکی و Front Coding
+7. ذخیره‌سازی gap-based و بازیابی تنبل postingها با offset
+8. کدگذاری Variable Byte و Gamma و آزمون رفت‌وبرگشت
+9. جست‌وجوی AND، OR، NOT، عبارت دقیق، نزدیکی واژه‌ها و فیلد
+10. Wildcard با Permuterm و K-gram و اصلاح غلط املایی
+11. آزمایش Noisy Channel با ۳۰۰ نمونه مصنوعی و seed ثابت
+12. ارزیابی پرس‌وجوهای فایل validation با Precision، Recall و F1
 
-- `data.csv`
-- `validation.json`
-- `tolerant_queries.json`
+## نکته علمی
+Stemming و Lemmatization این نسخه، پیاده‌سازی‌های سبک و قاعده‌محور هستند و جایگزین کامل تحلیل صرفی زبان طبیعی نیستند. نتایج عددی فقط هنگام اجرای کد روی فایل داده واقعی ساخته می‌شوند.
 
-فعلاً فقط راهنمای پوشه در مخزن قرار دارد؛ فایل‌های خام استاد هنوز در GitHub بارگذاری نشده‌اند.
+در بسته نهایی فایل‌های موقت Python مانند __pycache__ و فایل‌های pyc قرار نمی‌گیرند تا تحویل تمیز و سبک بماند.
 
-## نصب و اجرای آزمون‌ها
-
-Python 3.10 یا جدیدتر:
-
-```bash
-python -m pip install -r requirements.txt
-python -m unittest discover -s tests
-```
-
-## اجرای Notebook
-
-در محیطی که Jupyter نصب است:
-
-```bash
-jupyter notebook ScholarSearch.ipynb
-```
-
-## نکته مهم درباره تحویل
-
-کدهای فعلی پایه و آموزشی هستند، نه تکمیل نهایی همه بندهای صورت تکلیف. مواردی مانند parser کامل recursive-descent، چهار چیدمان دیکشنری، ذخیره باینری و decode تنبل، مدل noisy-channel با حداقل ۳۰۰ نمونه مصنوعی، تمام جدول‌های ارزیابی و نمودارها باید تکمیل و با اجرای Notebook تأیید شوند. هیچ عدد آزمایش‌نشده‌ای نباید در گزارش نهایی نوشته شود.
-
-موتورهای جست‌وجوی آماده مانند Lucene، Whoosh و Gensim استفاده نمی‌شوند. الگوریتم‌های اصلی باید توسط خود پروژه پیاده‌سازی شوند.
+## محدودیت اجرایی
+برای حفظ سادگی و قابلیت توضیح، موتور جست‌وجو و ساختارهای اصلی با Python پیاده‌سازی شده‌اند. index.bin نسخه سریال‌شده ایندکس است و برای بارگذاری مجدد با pickle استفاده می‌شود.
