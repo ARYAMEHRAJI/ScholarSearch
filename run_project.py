@@ -215,6 +215,45 @@ for item in tolerant.get("wildcard", []):
 with open("outputs/wildcard_report.json", "w", encoding="utf-8") as file:
     json.dump(wildcard_report, file, ensure_ascii=False, indent=2)
 
+# # پنج پرس‌وجوی سفارشی با NOT و پرانتز و مجاورت
+custom_queries = [
+    'title:(object AND detection)',
+    'abstract:(deep AND neural) AND NOT title:"object detection"',
+    'title:(deep OR object) AND NOT abstract:microscopy',
+    'title:deep /2 title:networks',
+    '(title:object OR title:deep) AND NOT abstract:fluorescent'
+]
+custom_results = {}
+for number, query in enumerate(custom_queries, 1):
+    custom_results["custom_" + str(number)] = boolean_search(loaded, query)
+results["custom_queries"] = custom_results
+with open("outputs/custom_queries.json", "w", encoding="utf-8") as file:
+    json.dump(custom_results, file, ensure_ascii=False, indent=2)
+
+# # جدول پایداری جست‌وجو در برابر غلط املایی
+robustness_report = []
+for item in tolerant.get("misspelled", []):
+    original = item["original"].strip()
+    noisy = item["noisy_query"].strip()
+    fixed = correct_query(loaded, noisy)
+    relevant = validation_by_clean_query.get(original, [])
+    wildcard_item = next((x for x in tolerant.get("wildcard", [])
+                          if x["original"].strip() == original), None)
+    wildcard_found = results.get("wildcard_and_both", {}).get(
+        wildcard_item["wildcard_query"].strip(), []) if wildcard_item else []
+    clean_found = results.get("and_both", {}).get(original, [])
+    noisy_found = results.get("noisy_and_both", {}).get(noisy, [])
+    fixed_found = results.get("corrected_and_both", {}).get(noisy, [])
+    robustness_report.append({
+        "query": original,
+        "clean": {"count": len(clean_found), **evaluate_set(clean_found, relevant)},
+        "noisy": {"count": len(noisy_found), **evaluate_set(noisy_found, relevant)},
+        "corrected": {"count": len(fixed_found), **evaluate_set(fixed_found, relevant)},
+        "wildcard": {"count": len(wildcard_found), **evaluate_set(wildcard_found, relevant)}
+    })
+with open("outputs/robustness_report.json", "w", encoding="utf-8") as file:
+    json.dump(robustness_report, file, ensure_ascii=False, indent=2)
+
 # # ذخیره نتایج
 with open("results.json", "w", encoding="utf-8") as file:
     json.dump(results, file, ensure_ascii=False, indent=2)
