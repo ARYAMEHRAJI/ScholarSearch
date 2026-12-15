@@ -491,6 +491,9 @@ def boolean_search(index, query):
         words = tokenize(token)
         if not words:
             return set()
+        if len(words) > 1:
+            papers = phrase_search(index, " ".join(words), field)
+            return set(_ids_from_papers(index, papers))
         last_term = words[0]
         return _term_docs(index, words[0], field)
 
