@@ -37,7 +37,10 @@ def main():
         "Stemming and lemmatization use transparent educational suffix rules.",
     ]
     for policy, size in result["preprocessing"]["policies"].items():
-        lines.append(f"Stopword policy {policy}: {size} removed terms")
+        remaining = result["preprocessing"]["remaining_terms"][policy]
+        lines.append(f"Stopword policy {policy}: {size} removed terms, {remaining} terms remain")
+    lines.append(f"Vocabulary after stemming: {result['preprocessing']['stemmed_unique_terms']}")
+    lines.append(f"Vocabulary after lemmatization: {result['preprocessing']['lemmatized_unique_terms']}")
     lines += ["",
         "3. Zipf and Heaps",
         f"Total tokens: {result['distribution']['total_tokens']}",
