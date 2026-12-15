@@ -1,0 +1,48 @@
+# # آزمون‌های ساده پروژه
+import unittest
+from src.complete import (
+    preprocess, vb_encode_number, vb_decode, gamma_encode_number,
+    gamma_decode, evaluate_set, build_memory_index, boolean_search,
+    phrase_search, expand_wildcard, correct_query
+)
+
+class CompleteTests(unittest.TestCase):
+    def setUp(self):
+        self.docs = [
+            {"docID": 0, "paperId": "A", "title": "deep neural networks",
+             "abstract": "microscopy and fluorescent probes"},
+            {"docID": 1, "paperId": "B", "title": "object detection",
+             "abstract": "deep neural network"}
+        ]
+        self.index = build_memory_index(self.docs)
+
+    def test_positions(self):
+        self.assertEqual(preprocess("Super-resolution microscopy"),
+                         [("super", 0), ("resolution", 1), ("microscopy", 2)])
+
+    def test_vb_round_trip(self):
+        values = [1, 2, 127, 128, 300, 10000]
+        encoded = b"".join(vb_encode_number(x) for x in values)
+        self.assertEqual(vb_decode(encoded), values)
+
+    def test_gamma_round_trip(self):
+        values = [1, 2, 3, 5, 10, 100]
+        encoded = "".join(gamma_encode_number(x) for x in values)
+        self.assertEqual(gamma_decode(encoded), values)
+
+    def test_phrase(self):
+        self.assertEqual(phrase_search(self.index, "deep neural", "title"), ["A"])
+
+    def test_boolean(self):
+        self.assertEqual(boolean_search(self.index, "title:object AND detection"), ["B"])
+
+    def test_wildcard(self):
+        self.assertEqual(expand_wildcard(self.index, "micros*", "permuterm"), ["microscopy"])
+
+    def test_metrics(self):
+        result = evaluate_set(["A", "B"], ["A"])
+        self.assertEqual(result["precision"], 0.5)
+        self.assertEqual(result["recall"], 1.0)
+
+if __name__ == "__main__":
+    unittest.main()
