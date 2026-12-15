@@ -184,8 +184,9 @@ class QueryParser:
 
     def parse_and(self):
         answer = self.parse_not()
-        while (self.peek() or "").upper() == "AND":
-            self.take()
+        while self.peek() is not None and (self.peek() or "").upper() not in ("OR", ")"):
+            if (self.peek() or "").upper() == "AND":
+                self.take()
             answer &= self.parse_not()
         return answer
 
