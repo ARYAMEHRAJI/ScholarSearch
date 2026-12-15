@@ -19,7 +19,13 @@ print("تعداد شناسه‌های مشترک بین مقاله‌های مت
 
 # # آمار واژگان و سیاست‌های توقف
 counts = count_words(documents)
-stopword_sets, _ = make_stopword_sets(documents)
+try:
+    from nltk.corpus import stopwords
+    english_stopwords = set(stopwords.words("english"))
+except Exception:
+    english_stopwords = set()
+    print("هشدار: فهرست NLTK نصب نیست، سیاست S3 در این اجرا خالی است.")
+stopword_sets, _ = make_stopword_sets(documents, english_stopwords)
 print("تعداد واژه‌های یکتا:", len(counts))
 print("واژه‌های پرتکرار S1:", list(counts.most_common(30)))
 print("واژه‌های S2:", [(w, counts[w]) for w in sorted(stopword_sets["S2"])])
@@ -162,7 +168,7 @@ with open("results.json", "w", encoding="utf-8") as file:
 with open("outputs/metrics.json", "w", encoding="utf-8") as file:
     json.dump(metrics, file, ensure_ascii=False, indent=2)
 
-# # ساخت گزارش PDF ראשוני
+# # ساخت گزارش PDF اولیه
 with PdfPages("report.pdf") as pdf:
     page = plt.figure(figsize=(8.27, 11.69))
     page.text(0.08, 0.94, "ScholarSearch - MIR Practical Assignment 1", fontsize=16)
