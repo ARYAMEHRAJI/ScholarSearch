@@ -1,5 +1,7 @@
 # #اجرای_پروژه_ScholarSearch
 import json, os, time
+os.makedirs("outputs", exist_ok=True)
+
 from src.complete import load_collection, load_json, tokenize, count_words, make_stopword_sets, build_index, build_memory_index, load_index, boolean_search, expand_wildcard, expand_wildcard_terms, correct_query, evaluate_set, heaps_data, fit_heaps, dictionary_size_report, measure_postings_compression, train_noisy_channel
 
 # #مسیر_فایل‌های_استاد
