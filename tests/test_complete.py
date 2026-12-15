@@ -1,5 +1,7 @@
 # # آزمون‌های ساده پروژه
 import unittest
+import tempfile
+import shutil
 from src.complete import (
     preprocess, vb_encode_number, vb_decode, gamma_encode_number,
     gamma_decode, evaluate_set, build_memory_index, boolean_search,
@@ -38,6 +40,17 @@ class CompleteTests(unittest.TestCase):
 
     def test_wildcard(self):
         self.assertEqual(expand_wildcard(self.index, "micros*", "permuterm"), ["microscopy"])
+
+
+    def test_binary_lazy_round_trip(self):
+        folder = tempfile.mkdtemp()
+        try:
+            save_index(self.index, folder)
+            loaded = load_index(folder)
+            self.assertEqual(loaded["title"].get("deep"), self.index["title"]["deep"])
+            self.assertEqual(boolean_search(loaded, "title:object AND detection"), ["B"])
+        finally:
+            shutil.rmtree(folder)
 
     def test_metrics(self):
         result = evaluate_set(["A", "B"], ["A"])
