@@ -1,5 +1,5 @@
 """اجرای یک‌مرحله‌ای پروژه و ساخت گزارش، نمودارها و بسته تحویل."""
-import json, os, zipfile
+import json, os, zipfile, shutil
 from pathlib import Path
 from src.full_pipeline import run_all
 
