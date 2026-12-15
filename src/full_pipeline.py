@@ -416,13 +416,20 @@ def run_all(data_dir="data", output_dir="outputs"):
         results["tolerant"]["misspelled"].append({"query_id": row["query_id"], "expected": row["original"], "input": row["noisy_query"], "corrected": fixed})
     for row in tolerant.get("wildcard", []):
         pattern = row["wildcard_query"]
-        terms = []
+        kgram_terms, permuterm_terms = [], []
         for term in re.findall(r"[a-z0-9*]+", normalize(pattern)):
             if "*" in term:
-                terms.extend(expand_kgram(vocab, term))
+                kgram_terms.extend(expand_kgram(vocab, term))
+                permuterm_terms.extend(expand_permuterm(vocab, term))
             else:
-                terms.append(term)
-        results["tolerant"]["wildcard"].append({"query_id": row["query_id"], "query": pattern, "expanded_terms": sorted(set(terms))[:100]})
+                kgram_terms.append(term)
+                permuterm_terms.append(term)
+        results["tolerant"]["wildcard"].append({
+            "query_id": row["query_id"], "query": pattern,
+            "kgram_terms": sorted(set(kgram_terms))[:100],
+            "permuterm_terms": sorted(set(permuterm_terms))[:100],
+            "methods_agree": set(kgram_terms) == set(permuterm_terms)
+        })
     for pattern in tolerant.get("single_term_wildcards", []):
         results["tolerant"]["single_term_wildcards"].append({"query": pattern, "matches": expand_kgram(vocab, pattern)[:100]})
     results["noisy_channel"] = noisy_channel_experiment(vocab, 300, counts)
