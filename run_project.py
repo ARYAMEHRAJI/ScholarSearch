@@ -1,6 +1,6 @@
 # # اجرای پروژه ScholarSearch
 import json, os, time
-from src.complete import load_collection, load_json, count_words, make_stopword_sets, build_index, load_index, boolean_search, expand_wildcard, correct_query, evaluate_set, heaps_data, fit_heaps
+from src.complete import load_collection, load_json, count_words, make_stopword_sets, build_index, build_memory_index, load_index, boolean_search, expand_wildcard, correct_query, evaluate_set, heaps_data, fit_heaps, dictionary_size_report, measure_postings_compression
 
 # # مسیر فایل‌های استاد
 DATA = "data"
@@ -33,11 +33,38 @@ with open("outputs/statistics.json", "w", encoding="utf-8") as file:
                "zipf_frequencies": sorted(counts.values(), reverse=True), "heaps_points": heaps},
               file, ensure_ascii=False, indent=2)
 
-# # ساخت ایندکس SPIMI
-start = time.time()
-build_index(documents, "outputs/index", memory_budget=100000, stopwords=set())
-print("زمان ساخت ایندکس:", round(time.time() - start, 2), "ثانیه")
-loaded = load_index("outputs/index")
+# # آزمایش بودجه‌های مختلف SPIMI
+spimi_results = {}
+for budget in (20000, 100000, 500000):
+    folder = "outputs/spimi_" + str(budget)
+    start = time.time()
+    built = build_index(documents, folder, memory_budget=budget, stopwords=set())
+    elapsed = time.time() - start
+    reference = build_memory_index(documents)
+    equal = True
+    for field in ("title", "abstract"):
+        if dict(built[field]) != dict(reference[field]):
+            equal = False
+    spimi_results[str(budget)] = {
+        "seconds": round(elapsed, 3),
+        "blocks": built["spimi_stats"],
+        "equal_to_reference": equal
+    }
+    print("بودجه:", budget, "زمان:", round(elapsed, 2), "برابری:", equal)
+    if not equal:
+        raise AssertionError("خروجی SPIMI با ایندکس مرجع برابر نیست.")
+
+# # بارگذاری تنبل ایندکس نهایی
+loaded = load_index("outputs/spimi_100000")
+with open("outputs/spimi_budget_report.json", "w", encoding="utf-8") as file:
+    json.dump(spimi_results, file, ensure_ascii=False, indent=2)
+
+# # گزارش فشرده‌سازی
+compression = measure_postings_compression(built)
+dictionary_sizes = dictionary_size_report(built["surface"])
+with open("outputs/compression_report.json", "w", encoding="utf-8") as file:
+    json.dump({"postings": compression, "dictionary": dictionary_sizes},
+              file, ensure_ascii=False, indent=2)
 
 # # اجرای پرس‌وجوهای اعتبارسنجی
 validation = load_json(VALIDATION_PATH)
