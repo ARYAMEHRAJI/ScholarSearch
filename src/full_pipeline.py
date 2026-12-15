@@ -14,6 +14,8 @@ from pathlib import Path
 from src.compression import vb_encode_number, vb_decode, gamma_encode_number, gamma_decode, to_gaps
 from src.evaluation import evaluate_set
 from src.tolerant import expand_permuterm, expand_kgram, correct_query, damerau_levenshtein
+from src.storage import save_compressed_index
+from src.spimi import write_blocks, merge_blocks
 
 STOPWORDS = set("""
 a an the and or but if while with to of in on for from by as at is are was were be been being
@@ -284,11 +286,28 @@ def encode_postings(index):
             encoded[field][term] = rows
     return encoded
 
-def noisy_channel_experiment(vocabulary, samples=300):
+def noisy_channel_suggest(vocabulary, observed, counts):
+    """مدل ساده کانال نویز: احتمال پیشین واژه و هزینه خطاهای ویرایشی."""
+    if observed in vocabulary:
+        return observed
+    best_word, best_score = observed, float("-inf")
+    for candidate in vocabulary:
+        if abs(len(candidate) - len(observed)) > 2:
+            continue
+        distance = damerau_levenshtein(observed, candidate)
+        if distance > 2:
+            continue
+        score = math.log(counts.get(candidate, 1) + 1) - 2.5 * distance
+        if score > best_score or (score == best_score and candidate < best_word):
+            best_word, best_score = candidate, score
+    return best_word
+
+def noisy_channel_experiment(vocabulary, samples=300, counts=None):
     """۳۰۰ نمونه مصنوعی با خطاهای حذف، درج، جانشینی و جابه‌جایی."""
     rng = random.Random(42)
     words = sorted(w for w in vocabulary if len(w) >= 5)
     alphabet = "abcdefghijklmnopqrstuvwxyz"
+    counts = counts or Counter()
     records, correct = [], 0
     if not words:
         return {"samples": 0, "accuracy": 0.0, "examples": []}
@@ -308,7 +327,7 @@ def noisy_channel_experiment(vocabulary, samples=300):
             chars[pos], chars[pos+1] = chars[pos+1], chars[pos]
         noisy = "".join(chars)
         nearby = {word for word in vocabulary if abs(len(word) - len(noisy)) <= 2}
-        guess = correct_query(nearby or vocabulary, noisy)
+        guess = noisy_channel_suggest(nearby or vocabulary, noisy, counts)
         ok = guess == original
         correct += int(ok)
         if len(records) < 20:
@@ -341,10 +360,14 @@ def run_all(data_dir="data", output_dir="outputs"):
     results["collection"]["duplicate_paper_ids_removed"] = len(raw_rows) - len(docs)
 
     for budget in (1000, 5000, 20000):
+        folder = os.path.join(output_dir, "spimi_" + str(budget))
+        block_files = write_blocks(docs, folder, max_postings=budget)
+        merged = merge_blocks(block_files)
         field_stats = {}
         for field in ("title", "abstract"):
-            built, blocks = spimi_build(docs, field, budget)
+            built = merged[field]
             direct = {w: {did: pos for did, pos in p.items()} for w, p in index[field].items()}
+            blocks = sum(1 for path in block_files if os.path.basename(path).startswith(field + "_"))
             field_stats[field] = {"blocks": blocks, "terms": len(built), "matches_direct_index": built == direct}
         results["spimi"][str(budget)] = field_stats
 
@@ -369,6 +392,10 @@ def run_all(data_dir="data", output_dir="outputs"):
     }
     with open(os.path.join(output_dir, "index.bin"), "wb") as f:
         pickle.dump(encoded, f, protocol=pickle.HIGHEST_PROTOCOL)
+    lazy_index = save_compressed_index(index, os.path.join(output_dir, "index.jsonl"))
+    lazy_ok = all(lazy_index.get(field, term) == dict(index[field][term])
+                  for field in ("title", "abstract") for term in list(index[field])[:20])
+    results["compression"]["lazy_decode_verified"] = lazy_ok
 
     validation_path = os.path.join(data_dir, "validation.json")
     with open(validation_path, encoding="utf-8") as f:
@@ -398,7 +425,7 @@ def run_all(data_dir="data", output_dir="outputs"):
         results["tolerant"]["wildcard"].append({"query_id": row["query_id"], "query": pattern, "expanded_terms": sorted(set(terms))[:100]})
     for pattern in tolerant.get("single_term_wildcards", []):
         results["tolerant"]["single_term_wildcards"].append({"query": pattern, "matches": expand_kgram(vocab, pattern)[:100]})
-    results["noisy_channel"] = noisy_channel_experiment(vocab, 300)
+    results["noisy_channel"] = noisy_channel_experiment(vocab, 300, counts)
     results["runtime_seconds"] = round(time.time()-started, 2)
 
     with open(os.path.join(output_dir, "results.json"), "w", encoding="utf-8") as f:
