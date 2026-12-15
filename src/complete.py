@@ -571,8 +571,81 @@ def _jaccard(first, second):
     a, b = _ngrams(first), _ngrams(second)
     return len(a & b) / len(a | b) if a | b else 1.0
 
-def correct_query(index, query, threshold=0.2):
+# # مدل احتمالاتی اصلاح غلط املایی
+def _edit_signature(correct, typo):
+    if len(correct) == len(typo) + 1:
+        for i in range(len(correct)):
+            if correct[:i] + correct[i+1:] == typo:
+                return "deletion", correct[i]
+    if len(typo) == len(correct) + 1:
+        for i in range(len(typo)):
+            if typo[:i] + typo[i+1:] == correct:
+                return "insertion", typo[i]
+    if len(correct) == len(typo):
+        differences = [i for i in range(len(correct)) if correct[i] != typo[i]]
+        if len(differences) == 1:
+            i = differences[0]
+            return "substitution", correct[i] + ">" + typo[i]
+        if len(differences) == 2:
+            i, j = differences
+            if j == i + 1 and correct[i] == typo[j] and correct[j] == typo[i]:
+                return "transposition", correct[i:j+1]
+    return None, None
+
+def generate_synthetic_typos(vocabulary, number=300, seed=42):
+    import random
+    random.seed(seed)
+    words = [word for word in vocabulary if len(word) >= 3]
+    words.sort()
+    pairs = []
+    alphabet = "abcdefghijklmnopqrstuvwxyz"
+    if not words:
+        return pairs
+    operations = ("deletion", "insertion", "substitution", "transposition")
+    for _ in range(number):
+        word = random.choice(words)
+        operation = random.choice(operations)
+        position = random.randrange(len(word))
+        if operation == "deletion":
+            typo = word[:position] + word[position+1:]
+        elif operation == "insertion":
+            typo = word[:position] + random.choice(alphabet) + word[position:]
+        elif operation == "substitution":
+            typo = word[:position] + random.choice(alphabet.replace(word[position], "")) + word[position+1:]
+        else:
+            if len(word) < 2:
+                continue
+            position = min(position, len(word)-2)
+            typo = (word[:position] + word[position+1] + word[position]
+                    + word[position+2:])
+        if typo and typo != word:
+            pairs.append((typo, word))
+    return pairs
+
+def train_noisy_channel(vocabulary, number=300, seed=42):
+    matrices = {name: Counter() for name in
+                ("deletion", "insertion", "substitution", "transposition")}
+    pairs = generate_synthetic_typos(vocabulary, number, seed)
+    for typo, correct in pairs:
+        kind, key = _edit_signature(correct, typo)
+        if kind:
+            matrices[kind][key] += 1
+    return {"matrices": matrices, "pairs": pairs}
+
+def _channel_probability(correct, typo, model):
+    kind, key = _edit_signature(correct, typo)
+    if not kind:
+        return 1e-12
+    counts = model["matrices"][kind]
+    total = sum(counts.values())
+    # هموارسازی add-one برای جلوگیری از احتمال صفر
+    return (counts[key] + 1) / (total + 1000)
+
+def correct_query(index, query, threshold=0.2, lambda_weight=1.0):
     vocabulary = index["surface"]
+    frequencies = index.get("term_frequency", {})
+    model = train_noisy_channel(vocabulary, 300, 42)
+    total_frequency = sum(frequencies.values()) + max(1, len(vocabulary))
     fixed = []
     for word in tokenize(query):
         if word in vocabulary:
@@ -581,12 +654,15 @@ def correct_query(index, query, threshold=0.2):
         candidates = [candidate for candidate in vocabulary
                       if _jaccard(word, candidate) >= threshold
                       and damerau_levenshtein(word, candidate) <= 2]
-        if candidates:
-            candidates.sort(key=lambda item: (damerau_levenshtein(word, item),
-                                               -_jaccard(word, item), item))
-            fixed.append(candidates[0])
-        else:
+        if not candidates:
             fixed.append(word)
+            continue
+        def score(candidate):
+            prior = (frequencies.get(candidate, 0) + 1) / total_frequency
+            channel = _channel_probability(candidate, word, model)
+            return lambda_weight * math.log(prior) + math.log(channel)
+        candidates.sort(key=lambda candidate: (-score(candidate), candidate))
+        fixed.append(candidates[0])
     return " ".join(fixed)
 
 # # آمار ارزیابی و نمودارها
