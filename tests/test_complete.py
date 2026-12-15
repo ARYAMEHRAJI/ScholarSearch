@@ -5,7 +5,7 @@ import shutil
 from src.complete import (
     preprocess, vb_encode_number, vb_decode, gamma_encode_number,
     gamma_decode, evaluate_set, build_memory_index, boolean_search,
-    phrase_search, expand_wildcard, correct_query, save_index, load_index, generate_synthetic_typos, proximity_search, dictionary_size_report, measure_postings_compression
+    phrase_search, expand_wildcard_terms, correct_query, save_index, load_index, generate_synthetic_typos, proximity_search, dictionary_size_report, measure_postings_compression
 )
 
 class CompleteTests(unittest.TestCase):
@@ -39,7 +39,7 @@ class CompleteTests(unittest.TestCase):
         self.assertEqual(boolean_search(self.index, "title:object AND detection"), ["B"])
 
     def test_wildcard(self):
-        self.assertEqual(expand_wildcard(self.index, "micros*", "permuterm"), ["microscopy"])
+        self.assertEqual(expand_wildcard_terms(self.index, "micros*", "permuterm"), ["microscopy"])
 
 
     def test_binary_lazy_round_trip(self):
