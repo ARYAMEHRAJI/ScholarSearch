@@ -28,10 +28,18 @@ def wildcard_brute_force(vocabulary, pattern):
     return sorted(word for word in vocabulary if re.match(expression, word))
 
 def expand_permuterm(vocabulary, pattern):
-    """نسخه پایه: بررسی چرخش‌ها و کنترل نهایی با الگوی اصلی."""
-    # برای ساده و دقیق ماندن، نتیجه نهایی با روش مرجع کنترل می‌شود.
+    """جست‌وجوی wildcard با چرخش‌های Permuterm و تطبیق دقیق نهایی."""
+    if pattern.count("*") != 1:
+        return wildcard_brute_force(vocabulary, pattern)
     rotations = build_permuterm(vocabulary)
-    return wildcard_brute_force(set(word for key, word in rotations), pattern)
+    marked = pattern.replace("*", "$")
+    pivot = marked.index("$")
+    prefix = marked[pivot:] + marked[:pivot]
+    candidates = set()
+    for rotation, word in rotations:
+        if rotation.startswith(prefix):
+            candidates.add(word)
+    return wildcard_brute_force(candidates, pattern)
 
 def expand_kgram(vocabulary, pattern, index=None, k=3):
     """با k-gram کاندیداها را کم می‌کند و در پایان الگو را دقیق کنترل می‌کند."""
