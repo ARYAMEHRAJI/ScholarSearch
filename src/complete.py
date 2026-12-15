@@ -132,6 +132,7 @@ def build_index(documents, out_dir=None, memory_budget=100000, stopwords=None, s
     all_files = []
     stats = {}
     for field in ("title", "abstract"):
+        field_start = time.time()
         block = defaultdict(lambda: defaultdict(list))
         block_count = 0
         block_number = 0
@@ -159,7 +160,9 @@ def build_index(documents, out_dir=None, memory_budget=100000, stopwords=None, s
                 if block_count >= memory_budget:
                     save_block()
         save_block()
-        stats[field] = {"blocks": len(files), "bytes": sum(os.path.getsize(p) for p in files)}
+        build_seconds = time.time() - field_start
+        stats[field] = {"blocks": len(files), "bytes": sum(os.path.getsize(p) for p in files),
+                        "build_seconds": build_seconds}
         all_files.extend(files)
 
     # ادغام مرتب‌شده فایل‌ها با heapq و خواندن خط‌به‌خط
@@ -169,6 +172,7 @@ def build_index(documents, out_dir=None, memory_budget=100000, stopwords=None, s
         for field in ("title", "abstract"):
             merged["surface"].update(tokenize(doc[field]))
     for field in ("title", "abstract"):
+        merge_start = time.time()
         paths = [p for p in all_files if os.path.basename(p).startswith(field + "_")]
         handles = [open(path, encoding="utf-8") for path in paths]
         heap = []
@@ -193,6 +197,7 @@ def build_index(documents, out_dir=None, memory_budget=100000, stopwords=None, s
             for doc_id in result[term]:
                 result[term][doc_id] = sorted(set(result[term][doc_id]))
         merged[field] = result
+        stats[field]["merge_seconds"] = time.time() - merge_start
     merged["spimi_stats"] = stats
     merged["term_frequency"] = dict(count_words(documents))
     merged["documents"] = documents
