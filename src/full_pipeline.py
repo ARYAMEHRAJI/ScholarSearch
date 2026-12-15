@@ -307,7 +307,8 @@ def noisy_channel_experiment(vocabulary, samples=300):
             pos = rng.randrange(len(chars)-1)
             chars[pos], chars[pos+1] = chars[pos+1], chars[pos]
         noisy = "".join(chars)
-        guess = correct_query(vocabulary, noisy)
+        nearby = {word for word in vocabulary if abs(len(word) - len(noisy)) <= 2}
+        guess = correct_query(nearby or vocabulary, noisy)
         ok = guess == original
         correct += int(ok)
         if len(records) < 20:
@@ -389,7 +390,7 @@ def run_all(data_dir="data", output_dir="outputs"):
     for row in tolerant.get("wildcard", []):
         pattern = row["wildcard_query"]
         terms = []
-        for term in tokenize(pattern):
+        for term in re.findall(r"[a-z0-9*]+", normalize(pattern)):
             if "*" in term:
                 terms.extend(expand_kgram(vocab, term))
             else:
