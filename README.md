@@ -19,7 +19,8 @@ Python 3.10 یا جدیدتر لازم است.
 - results.json: نتایج عددی واقعی اجرای پروژه
 - report.pdf و report.txt: گزارش
 - zipf.png و heaps.png: نمودارها
-- index.bin: ایندکس ذخیره‌شده
+- index.bin: ایندکس سریال‌شده
+- index.jsonl و index.jsonl.offsets.json: ذخیره‌سازی gap-based و بازیابی تنبل postingها
 - ScholarSearch_Submission.zip: بسته نهایی پروژه
 
 ## اجرای آزمون‌ها
@@ -33,6 +34,7 @@ Python 3.10 یا جدیدتر لازم است.
 4. آمار توزیع واژه‌ها و نمودارهای Zipf و Heaps
 5. ساخت و ادغام بلوک‌های SPIMI با سه اندازه بلوک
 6. چهار نمایش دیکشنری: آرایه مرتب، جدول درهم‌سازی، بلوکی و Front Coding
+7. ذخیره‌سازی gap-based و بازیابی تنبل postingها با offset
 7. کدگذاری Variable Byte و Gamma و آزمون رفت‌وبرگشت
 8. جست‌وجوی AND، OR، NOT، عبارت دقیق، نزدیکی واژه‌ها و فیلد
 9. Wildcard با Permuterm و K-gram و اصلاح غلط املایی
