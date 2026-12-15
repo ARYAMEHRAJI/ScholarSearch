@@ -64,6 +64,27 @@ with open("outputs/statistics.json", "w", encoding="utf-8") as file:
                "zipf_frequencies": sorted(counts.values(), reverse=True), "heaps_points": heaps},
               file, ensure_ascii=False, indent=2)
 
+# # رسم نمودارهای Zipf و Heaps
+import matplotlib.pyplot as plt
+from matplotlib.backends.backend_pdf import PdfPages
+frequencies = sorted(counts.values(), reverse=True)
+plt.figure()
+plt.loglog(range(1, len(frequencies) + 1), frequencies)
+plt.xlabel("Rank")
+plt.ylabel("Collection frequency")
+plt.title("Zipf's law")
+plt.savefig("outputs/zipf.png", dpi=160, bbox_inches="tight")
+plt.close()
+
+plt.figure()
+plt.loglog([point[0] for point in heaps], [point[1] for point in heaps])
+plt.xlabel("Number of tokens (T)")
+plt.ylabel("Vocabulary size (M)")
+plt.title("Heaps' law: k = %.4f, b = %.4f" % (heaps_k, heaps_b))
+plt.savefig("outputs/heaps.png", dpi=160, bbox_inches="tight")
+plt.close()
+
+
 # # آزمایش بودجه‌های مختلف SPIMI
 spimi_results = {}
 for budget in (20000, 100000, 500000):
@@ -140,4 +161,55 @@ with open("results.json", "w", encoding="utf-8") as file:
     json.dump(results, file, ensure_ascii=False, indent=2)
 with open("outputs/metrics.json", "w", encoding="utf-8") as file:
     json.dump(metrics, file, ensure_ascii=False, indent=2)
+
+# # ساخت گزارش PDF ראשוני
+with PdfPages("report.pdf") as pdf:
+    page = plt.figure(figsize=(8.27, 11.69))
+    page.text(0.08, 0.94, "ScholarSearch - MIR Practical Assignment 1", fontsize=16)
+    page.text(0.08, 0.89, "Data audit", fontsize=13)
+    audit_lines = [
+        "Input rows: " + str(audit["input_rows"]),
+        "Kept documents: " + str(audit["kept_documents"]),
+        "Missing abstracts: " + str(audit["missing_abstracts"]),
+        "Rows with extra columns: " + str(len(audit["malformed_rows_with_extra_data"])),
+        "Same-paper duplicates: " + str(len(audit["same_paper_duplicates"])),
+        "Conflicting IDs: " + str(len(audit["conflicting_duplicate_ids"])),
+        "Vocabulary size: " + str(len(counts)),
+        "Heaps fit: k = %.4f, b = %.4f" % (heaps_k, heaps_b)
+    ]
+    page.text(0.08, 0.84, "\n".join(audit_lines), fontsize=10, va="top")
+    page.text(0.08, 0.55, "This report is generated from the current run. Verify all tables and limitations before submission.", fontsize=10)
+    pdf.savefig(page)
+    plt.close(page)
+
+    page = plt.figure(figsize=(8.27, 11.69))
+    page.text(0.08, 0.94, "Preprocessing and index construction", fontsize=15)
+    page.text(0.08, 0.88, "Stopword survival and vocabulary comparison are saved in outputs/.", fontsize=10)
+    page.text(0.08, 0.82, "SPIMI budget sweep", fontsize=12)
+    y = 0.78
+    for budget, info in spimi_results.items():
+        page.text(0.1, y, budget + ": " + str(info), fontsize=8)
+        y -= 0.045
+    page.text(0.08, 0.40, "Compression report", fontsize=12)
+    page.text(0.1, 0.36, json.dumps(compression, ensure_ascii=False), fontsize=7, wrap=True)
+    pdf.savefig(page)
+    plt.close(page)
+
+    page = plt.figure(figsize=(8.27, 11.69))
+    page.text(0.08, 0.94, "Boolean evaluation", fontsize=15)
+    y = 0.89
+    for run_name, query_values in metrics.items():
+        page.text(0.08, y, run_name, fontsize=10)
+        y -= 0.025
+        for query, values in query_values.items():
+            page.text(0.10, y, query[:70] + " | " + str(values), fontsize=7)
+            y -= 0.022
+            if y < 0.08:
+                break
+        if y < 0.08:
+            break
+    pdf.savefig(page)
+    plt.close(page)
+
+
 print("نتایج در results.json ذخیره شد.")
