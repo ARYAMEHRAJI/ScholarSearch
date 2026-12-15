@@ -21,7 +21,7 @@ print("تعداد شناسه‌های مشترک بین مقاله‌های مت
 counts = count_words(documents)
 stopword_sets, _ = make_stopword_sets(documents)
 print("تعداد واژه‌های یکتا:", len(counts))
-print("واژه‌های پرتکرار S1:", [(w, counts[w]) for w in counts.most_common(30)])
+print("واژه‌های پرتکرار S1:", list(counts.most_common(30)))
 print("واژه‌های S2:", [(w, counts[w]) for w in sorted(stopword_sets["S2"])])
 
 # # ساخت نمودار Zipf و Heaps
@@ -52,7 +52,7 @@ for query, relevant in validation.items():
                 expression = prefix + '"' + clean_query + '"'
             else:
                 joiner = " AND " if kind == "and" else " OR "
-                expression = prefix + joiner.join(clean_query.split())
+                expression = prefix + "(" + joiner.join(clean_query.split()) + ")"
             run_name = kind + "_" + field
             found = boolean_search(loaded, expression)
             results.setdefault(run_name, {})[clean_query] = found
