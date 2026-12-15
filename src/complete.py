@@ -684,13 +684,21 @@ def correct_query(index, query, threshold=0.2, lambda_weight=1.0, model=None):
     frequencies = index.get("term_frequency", {})
     if model is None:
         model = train_noisy_channel(vocabulary, 300, 42)
+    gram_index = index.get("_kgram")
+    if gram_index is None:
+        gram_index = build_kgram(vocabulary)
+        index["_kgram"] = gram_index
     total_frequency = sum(frequencies.values()) + max(1, len(vocabulary))
     fixed = []
     for word in tokenize(query):
         if word in vocabulary:
             fixed.append(word)
             continue
-        candidates = [candidate for candidate in vocabulary
+        query_grams = _ngrams(word)
+        possible = set()
+        for gram in query_grams:
+            possible.update(gram_index.get(gram, set()))
+        candidates = [candidate for candidate in possible
                       if _jaccard(word, candidate) >= threshold
                       and damerau_levenshtein(word, candidate) <= 2]
         if not candidates:
