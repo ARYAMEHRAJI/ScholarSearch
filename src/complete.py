@@ -536,7 +536,17 @@ def expand_wildcard(index, pattern, method="permuterm"):
     pattern = normalize(pattern)
     if method == "permuterm":
         rotations = build_permuterm(vocabulary)
-        candidates = set(word for rotation, word in rotations)
+        if pattern.count("*") == 1:
+            before, after = pattern.split("*")
+            prefix = after + "$" + before
+            keys = [rotation for rotation, word in rotations]
+            start = __import__("bisect").bisect_left(keys, prefix)
+            candidates = set()
+            while start < len(rotations) and rotations[start][0].startswith(prefix):
+                candidates.add(rotations[start][1])
+                start += 1
+        else:
+            candidates = set(word for rotation, word in rotations)
     else:
         grams = set()
         marked_parts = pattern.split("*")
