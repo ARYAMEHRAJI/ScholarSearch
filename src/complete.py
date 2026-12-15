@@ -174,7 +174,7 @@ def build_index(documents, out_dir=None, memory_budget=100000, stopwords=None, s
     for field in ("title", "abstract"):
         merge_start = time.time()
         paths = [p for p in all_files if os.path.basename(p).startswith(field + "_")]
-        handles = [open(path, encoding="utf-8") for path in paths]
+        handles = [open(path, "r", encoding="utf-8", buffering=65536) for path in paths]
         heap = []
         for number, handle in enumerate(handles):
             line = handle.readline()
