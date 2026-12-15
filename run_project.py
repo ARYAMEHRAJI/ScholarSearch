@@ -1,14 +1,14 @@
-# # اجرای پروژه ScholarSearch
+# #اجرای_پروژه_ScholarSearch
 import json, os, time
 from src.complete import load_collection, load_json, tokenize, count_words, make_stopword_sets, build_index, build_memory_index, load_index, boolean_search, expand_wildcard, correct_query, evaluate_set, heaps_data, fit_heaps, dictionary_size_report, measure_postings_compression, train_noisy_channel
 
-# # مسیر فایل‌های استاد
+# #مسیر_فایل‌های_استاد
 DATA = "data"
 CSV_PATH = os.path.join(DATA, "data.csv")
 VALIDATION_PATH = os.path.join(DATA, "validation.json")
 TOLERANT_PATH = os.path.join(DATA, "tolerant_queries.json")
 
-# # خواندن داده و ممیزی
+# #خواندن_داده_و_ممیزی
 documents = load_collection(CSV_PATH, VALIDATION_PATH)
 audit = load_collection.audit
 print("تعداد مقاله‌های نگه‌داشته‌شده:", len(documents))
@@ -17,7 +17,7 @@ print("تعداد ردیف‌های دارای ستون اضافی:", len(audit[
 print("تعداد تکرارهای یک مقاله:", len(audit["same_paper_duplicates"]))
 print("تعداد شناسه‌های مشترک بین مقاله‌های متفاوت:", len(audit["conflicting_duplicate_ids"]))
 
-# # آمار واژگان و سیاست‌های توقف
+# #آمار_واژگان_و_سیاست‌های_توقف
 counts = count_words(documents)
 try:
     from nltk.corpus import stopwords
@@ -30,7 +30,7 @@ print("تعداد واژه‌های یکتا:", len(counts))
 print("واژه‌های پرتکرار S1:", list(counts.most_common(30)))
 print("واژه‌های S2:", [(w, counts[w]) for w in sorted(stopword_sets["S2"])])
 
-# # بررسی باقی‌ماندن واژه‌های پرس‌وجو در چهار سیاست
+# #بررسی_باقی‌ماندن_واژه‌های_پرس‌وجو_در_چهار_سیاست
 validation = load_json(VALIDATION_PATH)
 survival = {}
 for policy, stopwords in stopword_sets.items():
@@ -41,7 +41,7 @@ for policy, stopwords in stopword_sets.items():
 with open("outputs/stopword_survival.json", "w", encoding="utf-8") as file:
     json.dump(survival, file, ensure_ascii=False, indent=2)
 
-# # مقایسه ریشه‌یابی و Lemmatization
+# #مقایسه_ریشه‌یابی_و_Lemmatization
 normalization_report = {}
 try:
     from nltk.stem import PorterStemmer, WordNetLemmatizer
@@ -61,7 +61,7 @@ with open("outputs/normalization_report.json", "w", encoding="utf-8") as file:
     json.dump(normalization_report, file, ensure_ascii=False, indent=2)
 
 
-# # ساخت نمودار Zipf و Heaps
+# #ساخت_نمودار_Zipf_و_Heaps
 os.makedirs("outputs", exist_ok=True)
 heaps = heaps_data(documents)
 heaps_k, heaps_b = fit_heaps(heaps)
@@ -70,7 +70,7 @@ with open("outputs/statistics.json", "w", encoding="utf-8") as file:
                "zipf_frequencies": sorted(counts.values(), reverse=True), "heaps_points": heaps},
               file, ensure_ascii=False, indent=2)
 
-# # رسم نمودارهای Zipf و Heaps
+# #رسم_نمودارهای_Zipf_و_Heaps
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
 frequencies = sorted(counts.values(), reverse=True)
@@ -91,7 +91,7 @@ plt.savefig("outputs/heaps.png", dpi=160, bbox_inches="tight")
 plt.close()
 
 
-# # آزمایش بودجه‌های مختلف SPIMI
+# #آزمایش_بودجه‌های_مختلف_SPIMI
 spimi_results = {}
 for budget in (20000, 100000, 500000):
     folder = "outputs/spimi_" + str(budget)
@@ -112,19 +112,19 @@ for budget in (20000, 100000, 500000):
     if not equal:
         raise AssertionError("خروجی SPIMI با ایندکس مرجع برابر نیست.")
 
-# # بارگذاری تنبل ایندکس نهایی
+# #بارگذاری_تنبل_ایندکس_نهایی
 loaded = load_index("outputs/spimi_100000")
 with open("outputs/spimi_budget_report.json", "w", encoding="utf-8") as file:
     json.dump(spimi_results, file, ensure_ascii=False, indent=2)
 
-# # گزارش فشرده‌سازی
+# #گزارش_فشرده‌سازی
 compression = measure_postings_compression(built)
 dictionary_sizes = dictionary_size_report(built["surface"])
 with open("outputs/compression_report.json", "w", encoding="utf-8") as file:
     json.dump({"postings": compression, "dictionary": dictionary_sizes},
               file, ensure_ascii=False, indent=2)
 
-# # اجرای پرس‌وجوهای اعتبارسنجی
+# #اجرای_پرس‌وجوهای_اعتبارسنجی
 validation = load_json(VALIDATION_PATH)
 tolerant = load_json(TOLERANT_PATH)
 results, metrics = {}, {}
@@ -143,7 +143,7 @@ for query, relevant in validation.items():
             results.setdefault(run_name, {})[clean_query] = found
             metrics.setdefault(run_name, {})[clean_query] = {"count": len(found), **evaluate_set(found, relevant)}
 
-# # ارزیابی اصلاح غلط املایی
+# #ارزیابی_اصلاح_غلط_املایی
 correction_report = []
 noisy_model = train_noisy_channel(loaded['surface'], 300, 42)
 validation_by_clean_query = {key.strip(): value for key, value in validation.items()}
@@ -170,7 +170,7 @@ for item in tolerant.get("misspelled", []):
 with open("outputs/correction_report.json", "w", encoding="utf-8") as file:
     json.dump(correction_report, file, ensure_ascii=False, indent=2)
 
-# # بررسی دقت با آستانه و وزن‌های مختلف
+# #بررسی_دقت_با_آستانه_و_وزن‌های_مختلف
 threshold_values = [0.1, 0.2, 0.3]
 lambda_values = [0.0, 0.5, 1.0, 2.0]
 parameter_report = {}
@@ -189,7 +189,7 @@ for threshold in threshold_values:
 with open("outputs/correction_parameters.json", "w", encoding="utf-8") as file:
     json.dump(parameter_report, file, ensure_ascii=False, indent=2)
 
-# # نمودار حساسیت اصلاح غلط املایی
+# #نمودار_حساسیت_اصلاح_غلط_املایی
 plt.figure()
 for threshold in threshold_values:
     values = [parameter_report[str(threshold) + "_" + str(weight)] for weight in lambda_values]
@@ -201,7 +201,7 @@ plt.title("Spelling correction: threshold and prior weight")
 plt.savefig("outputs/correction_sensitivity.png", dpi=160, bbox_inches="tight")
 plt.close()
 
-# # آزمون هشت الگوی تک‌واژه‌ای Wildcard
+# #آزمون_هشت_الگوی_تک‌واژه‌ای_Wildcard
 wildcard_checks = {}
 for pattern in tolerant.get("single_term_wildcards", []):
     permuterm_terms = expand_wildcard(loaded, pattern, "permuterm")
@@ -216,7 +216,7 @@ for pattern in tolerant.get("single_term_wildcards", []):
 with open("outputs/wildcard_checks.json", "w", encoding="utf-8") as file:
     json.dump(wildcard_checks, file, ensure_ascii=False, indent=2)
 
-# # اجرای پرس‌وجوهای چندواژه‌ای Wildcard
+# #اجرای_پرس‌وجوهای_چندواژه‌ای_Wildcard
 wildcard_report = []
 for item in tolerant.get("wildcard", []):
     query = item["wildcard_query"].strip()
@@ -247,7 +247,7 @@ for item in tolerant.get("wildcard", []):
 with open("outputs/wildcard_report.json", "w", encoding="utf-8") as file:
     json.dump(wildcard_report, file, ensure_ascii=False, indent=2)
 
-# # پنج پرس‌وجوی سفارشی با NOT و پرانتز و مجاورت
+# #پنج_پرس‌وجوی_سفارشی_با_NOT_و_پرانتز_و_مجاورت
 custom_queries = [
     'title:(object AND detection)',
     'abstract:(deep AND neural) AND NOT title:"object detection"',
@@ -262,7 +262,7 @@ results["custom_queries"] = custom_results
 with open("outputs/custom_queries.json", "w", encoding="utf-8") as file:
     json.dump(custom_results, file, ensure_ascii=False, indent=2)
 
-# # جدول پایداری جست‌وجو در برابر غلط املایی
+# #جدول_پایداری_جست‌وجو_در_برابر_غلط_املایی
 robustness_report = []
 for item in tolerant.get("misspelled", []):
     original = item["original"].strip()
@@ -286,13 +286,13 @@ for item in tolerant.get("misspelled", []):
 with open("outputs/robustness_report.json", "w", encoding="utf-8") as file:
     json.dump(robustness_report, file, ensure_ascii=False, indent=2)
 
-# # ذخیره نتایج
+# #ذخیره_نتایج
 with open("results.json", "w", encoding="utf-8") as file:
     json.dump(results, file, ensure_ascii=False, indent=2)
 with open("outputs/metrics.json", "w", encoding="utf-8") as file:
     json.dump(metrics, file, ensure_ascii=False, indent=2)
 
-# # ساخت گزارش PDF اولیه
+# #ساخت_گزارش_PDF_اولیه
 with PdfPages("report.pdf") as pdf:
     page = plt.figure(figsize=(8.27, 11.69))
     page.text(0.08, 0.94, "ScholarSearch - MIR Practical Assignment 1", fontsize=16)
