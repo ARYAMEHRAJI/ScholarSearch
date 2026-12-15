@@ -5,7 +5,7 @@ import shutil
 from src.complete import (
     preprocess, vb_encode_number, vb_decode, gamma_encode_number,
     gamma_decode, evaluate_set, build_memory_index, boolean_search,
-    phrase_search, expand_wildcard, correct_query
+    phrase_search, expand_wildcard, correct_query, save_index, load_index
 )
 
 class CompleteTests(unittest.TestCase):
