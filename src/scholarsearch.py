@@ -5,3 +5,18 @@ from .complete import (
     make_stopword_sets, build_memory_index as build_index,
     phrase_search, boolean_search, evaluate_set
 )
+
+
+# # جست‌وجوی AND برای سازگاری با تمرین‌های پایه
+def search_and(index, query, field="both"):
+    words = [word for word, position in preprocess(query)]
+    if not words:
+        return []
+    fields = ("title", "abstract") if field == "both" else (field,)
+    found = None
+    for word in words:
+        current = set()
+        for name in fields:
+            current.update(index[name].get(word, {}).keys())
+        found = current if found is None else found & current
+    return [index["paper_ids"][doc_id] for doc_id in sorted(found)]
