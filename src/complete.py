@@ -647,10 +647,11 @@ def _channel_probability(correct, typo, model):
     # هموارسازی add-one برای جلوگیری از احتمال صفر
     return (counts[key] + 1) / (total + 1000)
 
-def correct_query(index, query, threshold=0.2, lambda_weight=1.0):
+def correct_query(index, query, threshold=0.2, lambda_weight=1.0, model=None):
     vocabulary = index["surface"]
     frequencies = index.get("term_frequency", {})
-    model = train_noisy_channel(vocabulary, 300, 42)
+    if model is None:
+        model = train_noisy_channel(vocabulary, 300, 42)
     total_frequency = sum(frequencies.values()) + max(1, len(vocabulary))
     fixed = []
     for word in tokenize(query):
