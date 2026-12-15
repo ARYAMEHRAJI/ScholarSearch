@@ -90,6 +90,11 @@ def main():
         doc.build(story)
     except ImportError:
         print("reportlab missing; report.txt is available.")
+    # بلوک‌های موقت SPIMI برای گزارش نگه داشته نمی‌شوند.
+    for temp_folder in out.glob("spimi_*"):
+        if temp_folder.is_dir():
+            shutil.rmtree(temp_folder)
+
     package = out / "ScholarSearch_Submission.zip"
     with zipfile.ZipFile(package, "w", zipfile.ZIP_DEFLATED) as z:
         for folder in ("src", "tests", "data", "outputs"):
