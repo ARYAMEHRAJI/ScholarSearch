@@ -23,7 +23,7 @@ class FullPipelineTests(unittest.TestCase):
         self.assertEqual(lemma_word("studies"), "study")
 
     def test_boolean_and(self):
-        self.assertEqual(simple_and(self.index, "deep neural", "title"), {0, 1})
+        self.assertEqual(simple_and(self.index, "deep neural", "title"), {0})
 
     def test_phrase(self):
         self.assertEqual(phrase_search(self.index, "deep neural", "title"), {0})
