@@ -193,6 +193,7 @@ def build_index(documents, out_dir=None, memory_budget=100000, stopwords=None, s
                 result[term][doc_id] = sorted(set(result[term][doc_id]))
         merged[field] = result
     merged["spimi_stats"] = stats
+    merged["term_frequency"] = dict(count_words(documents))
     merged["documents"] = documents
     save_index(merged, out_dir)
     return merged
@@ -300,7 +301,8 @@ def save_index(index, directory):
     metadata = {
         "paper_ids": {str(k): v for k, v in index["paper_ids"].items()},
         "surface": sorted(index.get("surface", [])),
-        "spimi_stats": index.get("spimi_stats", {})
+        "spimi_stats": index.get("spimi_stats", {}),
+        "term_frequency": index.get("term_frequency", {})
     }
     dictionaries = {}
     for field in ("title", "abstract"):
@@ -338,7 +340,8 @@ def load_index(index_dir):
     index = {
         "paper_ids": {int(k): v for k, v in metadata["paper_ids"].items()},
         "surface": set(metadata["surface"]),
-        "spimi_stats": metadata.get("spimi_stats", {})
+        "spimi_stats": metadata.get("spimi_stats", {}),
+        "term_frequency": metadata.get("term_frequency", {})
     }
     for field in ("title", "abstract"):
         path = os.path.join(index_dir, field + ".postings")
