@@ -7,6 +7,7 @@ import re
 import time
 import random
 import pickle
+import unicodedata
 import zipfile
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -26,7 +27,7 @@ there through under until up very what when where which who whom why
 """.split())
 
 def normalize(text):
-    return str(text or "").casefold().replace("’", "'").replace("–", "-").replace("—", "-")
+    return unicodedata.normalize("NFKC", str(text or "")).casefold().replace("’", "'").replace("–", "-").replace("—", "-")
 
 def tokenize(text):
     return re.findall(r"[a-z0-9]+", normalize(text))
