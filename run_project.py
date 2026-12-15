@@ -94,9 +94,12 @@ def main():
     with zipfile.ZipFile(package, "w", zipfile.ZIP_DEFLATED) as z:
         for folder in ("src", "tests", "data", "outputs"):
             for path in Path(folder).rglob("*"):
-                if path.is_file() and path != package:
+                if (path.is_file() and path != package
+                        and "__pycache__" not in path.parts
+                        and path.suffix != ".pyc"
+                        and ".ipynb_checkpoints" not in path.parts):
                     z.write(path, path.as_posix())
-        for name in ("README.md", "requirements.txt", "run_project.py", "ScholarSearch.ipynb"):
+        for name in ("README.md", "requirements.txt", "run_project.py", "ScholarSearch.ipynb", "report_template.md"):
             if Path(name).exists(): z.write(name)
     print(json.dumps({"documents": result["collection"]["documents"],
         "unique_terms": result["collection"]["unique_terms"], "runtime_seconds": result["runtime_seconds"],
