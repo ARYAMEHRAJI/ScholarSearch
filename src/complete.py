@@ -153,7 +153,7 @@ def build_index(documents, out_dir=None, memory_budget=100000, stopwords=None, s
                 if word in (stopwords or set()):
                     continue
                 term = stemmer.stem(word) if stemmer else word
-                block[term][doc["docID"]].setdefault(position, position)
+                block[term][doc["docID"]].append(position)
                 block_count += 1
                 if block_count >= memory_budget:
                     save_block()
@@ -415,7 +415,7 @@ def build_kgram(vocabulary, k=3):
     return dict(index)
 
 def _wildcard_match(word, pattern):
-    expression = "^" + re.escape(pattern).replace(r"\\*", ".*") + "$"
+    expression = "^" + re.escape(pattern).replace(r"\*", ".*") + "$"
     return re.match(expression, word) is not None
 
 def expand_wildcard(index, pattern, method="permuterm"):
