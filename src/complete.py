@@ -506,7 +506,7 @@ def boolean_search(index, query):
                 return set(_ids_from_papers(index, papers))
         if "*" in token:
             papers = expand_wildcard(index, token, "kgram")
-            return set(_ids_from_papers(index, papers))
+            return set(papers)
         words = tokenize(token)
         if not words:
             return set()
@@ -553,7 +553,7 @@ def _wildcard_match(word, pattern):
     expression = "^" + re.escape(pattern).replace(r"\*", ".*") + "$"
     return re.match(expression, word) is not None
 
-def expand_wildcard(index, pattern, method="permuterm"):
+def expand_wildcard_terms(index, pattern, method="permuterm"):
     vocabulary = sorted(index["surface"])
     pattern = normalize(pattern)
     if method == "permuterm":
@@ -608,6 +608,14 @@ def _ngrams(word, k=3):
 def _jaccard(first, second):
     a, b = _ngrams(first), _ngrams(second)
     return len(a & b) / len(a | b) if a | b else 1.0
+
+def expand_wildcard(index, pattern, method="permuterm"):
+    """شناسه مقاله‌هایی را برمی‌گرداند که دست‌کم یک واژه منطبق دارند."""
+    terms = expand_wildcard_terms(index, pattern, method)
+    found = set()
+    for term in terms:
+        found.update(_term_docs(index, term, "both"))
+    return [index["paper_ids"][doc_id] for doc_id in sorted(found)]
 
 # #مدل_احتمالاتی_اصلاح_غلط_املایی
 def _edit_signature(correct, typo):
