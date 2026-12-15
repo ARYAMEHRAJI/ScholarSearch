@@ -113,7 +113,7 @@ def build_memory_index(documents, stopwords=None):
     index = {
         "title": defaultdict(lambda: defaultdict(list)),
         "abstract": defaultdict(lambda: defaultdict(list)),
-        "paper_ids": {}, "surface": set()
+        "paper_ids": {}, "surface": set(), "stopwords": set(stopwords)
     }
     for document in documents:
         doc_id = document["docID"]
@@ -145,6 +145,8 @@ def phrase_matches(index, words, doc_id, field):
     for start in first_positions:
         good = True
         for offset, word in enumerate(words[1:], 1):
+            if word in index.get("stopwords", set()):
+                continue
             positions = index[field].get(word, {}).get(doc_id, [])
             if start + offset not in positions:
                 good = False
@@ -155,7 +157,7 @@ def phrase_matches(index, words, doc_id, field):
 
 
 # هشتگ: #تجزیه_پرس‌وجو
-TOKEN_PATTERN = re.compile(r'"[^"]*"|title:|abstract:|/\\d+|\\(|\\)|\\bAND\\b|\\bOR\\b|\\bNOT\\b|\\*|[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*', re.I)
+TOKEN_PATTERN = re.compile(r'"[^"]*"|title:|abstract:|/\d+|\(|\)|\bAND\b|\bOR\b|\bNOT\b|[A-Za-z0-9*]+', re.I)
 
 
 def query_tokens(query):
@@ -202,7 +204,7 @@ class QueryParser:
 
     def parse_near(self):
         node = self.parse_not()
-        while re.fullmatch(r"/\\d+", self.peek() or ""):
+        while re.fullmatch(r"/\d+", self.peek() or ""):
             distance = int(self.take()[1:])
             right = self.parse_not()
             node = ("NEAR", node, right, distance)
