@@ -1,4 +1,7 @@
 import unittest
+from src.tolerant import expand_permuterm, expand_kgram
+from src.storage import save_compressed_index
+import tempfile, os
 from src.full_pipeline import (
     tokenize, stem_word, lemma_word, build_index, simple_and,
     phrase_search, proximity_search, QueryParser, spimi_build,
@@ -43,6 +46,17 @@ class FullPipelineTests(unittest.TestCase):
         index, blocks = spimi_build(self.docs, "title", 2)
         self.assertGreaterEqual(blocks, 2)
         self.assertEqual(index["deep"][0], [0])
+
+    def test_wildcard_algorithms(self):
+        vocabulary = {"red", "redo", "reading", "green", "microscopy"}
+        for pattern in ("red*", "*ing", "mic*scopy"):
+            self.assertEqual(expand_permuterm(vocabulary, pattern), expand_kgram(vocabulary, pattern))
+
+    def test_lazy_storage(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "index.jsonl")
+            lazy = save_compressed_index(self.index, path)
+            self.assertEqual(lazy.get("title", "deep"), dict(self.index["title"]["deep"]))
 
     def test_dictionary_layouts(self):
         layouts = dictionary_layouts({"alpha", "alpine", "beta"})
