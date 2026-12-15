@@ -250,31 +250,99 @@ def to_gaps(numbers):
         previous = number
     return gaps
 
-# # ذخیره‌سازی و بارگذاری ساده
+# # ذخیره‌سازی باینری و بارگذاری تنبل
+class LazyField:
+    """دیکشنری postingها را فقط هنگام درخواست هر واژه از فایل می‌خواند."""
+    def __init__(self, path, dictionary):
+        self.path = path
+        self.dictionary = dictionary
+
+    def keys(self):
+        return self.dictionary.keys()
+
+    def get(self, term, default=None):
+        if term not in self.dictionary:
+            return default
+        info = self.dictionary[term]
+        with open(self.path, "rb") as file:
+            file.seek(info["offset"])
+            data = file.read(info["length"])
+        numbers = vb_decode(data)
+        if not numbers:
+            return {}
+        count = numbers[0]
+        position = 1
+        previous_doc = 0
+        answer = {}
+        for _ in range(count):
+            doc_id = previous_doc + numbers[position]
+            position += 1
+            previous_doc = doc_id
+            number_of_positions = numbers[position]
+            position += 1
+            positions = []
+            previous_position = 0
+            for _ in range(number_of_positions):
+                previous_position += numbers[position]
+                positions.append(previous_position)
+                position += 1
+            answer[doc_id] = positions
+        return answer
+
+    def __getitem__(self, term):
+        value = self.get(term)
+        if value is None:
+            raise KeyError(term)
+        return value
+
 def save_index(index, directory):
     os.makedirs(directory, exist_ok=True)
-    metadata = {"paper_ids": {str(k): v for k, v in index["paper_ids"].items()},
-                "surface": sorted(index.get("surface", [])),
-                "spimi_stats": index.get("spimi_stats", {})}
+    metadata = {
+        "paper_ids": {str(k): v for k, v in index["paper_ids"].items()},
+        "surface": sorted(index.get("surface", [])),
+        "spimi_stats": index.get("spimi_stats", {})
+    }
+    dictionaries = {}
+    for field in ("title", "abstract"):
+        path = os.path.join(directory, field + ".postings")
+        dictionary = {}
+        with open(path, "wb") as file:
+            for term in sorted(index[field]):
+                values = []
+                posting = index[field][term]
+                values.append(len(posting))
+                previous_doc = 0
+                for doc_id in sorted(posting):
+                    values.append(doc_id - previous_doc)
+                    previous_doc = doc_id
+                    positions = sorted(posting[doc_id])
+                    values.append(len(positions))
+                    previous_position = 0
+                    for position in positions:
+                        values.append(position - previous_position)
+                        previous_position = position
+                encoded = b"".join(vb_encode_number(number) for number in values)
+                offset = file.tell()
+                file.write(encoded)
+                dictionary[term] = {"offset": offset, "length": len(encoded),
+                                    "document_frequency": len(posting)}
+        dictionaries[field] = dictionary
+    metadata["dictionaries"] = dictionaries
     with open(os.path.join(directory, "metadata.json"), "w", encoding="utf-8") as file:
         json.dump(metadata, file, ensure_ascii=False)
-    for field in ("title", "abstract"):
-        path = os.path.join(directory, field + ".json")
-        serial = {term: {str(doc): positions for doc, positions in posting.items()}
-                  for term, posting in index[field].items()}
-        with open(path, "w", encoding="utf-8") as file:
-            json.dump(serial, file, ensure_ascii=False)
 
 def load_index(index_dir):
+    """فقط واژه‌نامه و مسیر فایل‌ها را می‌خواند؛ postingها تنبل decode می‌شوند."""
     with open(os.path.join(index_dir, "metadata.json"), encoding="utf-8") as file:
         metadata = json.load(file)
-    index = {"paper_ids": {int(k): v for k, v in metadata["paper_ids"].items()},
-             "surface": set(metadata["surface"]), "spimi_stats": metadata.get("spimi_stats", {})}
+    index = {
+        "paper_ids": {int(k): v for k, v in metadata["paper_ids"].items()},
+        "surface": set(metadata["surface"]),
+        "spimi_stats": metadata.get("spimi_stats", {})
+    }
     for field in ("title", "abstract"):
-        with open(os.path.join(index_dir, field + ".json"), encoding="utf-8") as file:
-            raw = json.load(file)
-        index[field] = {term: {int(doc): positions for doc, positions in posting.items()}
-                        for term, posting in raw.items()}
+        path = os.path.join(index_dir, field + ".postings")
+        index[field] = LazyField(path, metadata["dictionaries"][field])
     return index
 
 # # جست‌وجوی عبارتی و مجاورت
