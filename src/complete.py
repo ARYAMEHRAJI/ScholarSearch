@@ -603,7 +603,7 @@ def generate_synthetic_typos(vocabulary, number=300, seed=42):
     if not words:
         return pairs
     operations = ("deletion", "insertion", "substitution", "transposition")
-    for _ in range(number):
+    while len(pairs) < number:
         word = random.choice(words)
         operation = random.choice(operations)
         position = random.randrange(len(word))
