@@ -394,6 +394,8 @@ def _query_tokens(query):
 def boolean_search(index, query):
     tokens = _query_tokens(query)
     position = 0
+    last_term = None
+
     def parse_or(field="both"):
         nonlocal position
         result = parse_and(field)
@@ -401,25 +403,45 @@ def boolean_search(index, query):
             position += 1
             result |= parse_and(field)
         return result
+
     def parse_and(field="both"):
-        nonlocal position
+        nonlocal position, last_term
         result = parse_not(field)
+        left_term = last_term
         while position < len(tokens):
             token = tokens[position].upper()
             if token == "OR" or token == ")":
                 break
+            if re.fullmatch(r"/\d+", token):
+                distance = int(token[1:])
+                position += 1
+                right_result = parse_not(field)
+                right_term = last_term
+                if left_term and right_term:
+                    papers = proximity_search(index, left_term, right_term, distance, field)
+                    result &= set(_ids_from_papers(index, papers))
+                else:
+                    result &= right_result
+                left_term = right_term
+                continue
             if token == "AND":
                 position += 1
-            result &= parse_not(field)
+            right_result = parse_not(field)
+            result &= right_result
+            left_term = last_term
         return result
+
     def parse_not(field="both"):
-        nonlocal position
+        nonlocal position, last_term
         if position < len(tokens) and tokens[position].upper() == "NOT":
             position += 1
+            last_term = None
             return set(index["paper_ids"]) - parse_atom(field)
         return parse_atom(field)
+
     def parse_atom(field="both"):
-        nonlocal position
+        nonlocal position, last_term
+        last_term = None
         if position >= len(tokens):
             return set()
         token = tokens[position]
@@ -434,21 +456,35 @@ def boolean_search(index, query):
             value = parse_or(field)
             if position < len(tokens) and tokens[position] == ")":
                 position += 1
+            last_term = None
             return value
         if token.startswith('"') and token.endswith('"'):
             position += 1
-            return set(_ids_from_papers(index, phrase_search(index, token[1:-1], field)))
+            papers = phrase_search(index, token[1:-1], field)
+            return set(_ids_from_papers(index, papers))
         if token.startswith("/"):
             position += 1
             return set()
         position += 1
+        if "*" in token and "-" in token:
+            parts = token.split("-")
+            if len(parts) == 2:
+                left_words = expand_wildcard(index, parts[0], "kgram")
+                right_words = expand_wildcard(index, parts[1], "kgram")
+                papers = set()
+                for left_word in left_words:
+                    for right_word in right_words:
+                        papers.update(phrase_search(index, left_word + " " + right_word, field))
+                return set(_ids_from_papers(index, papers))
         if "*" in token:
             papers = expand_wildcard(index, token, "kgram")
             return set(_ids_from_papers(index, papers))
         words = tokenize(token)
         if not words:
             return set()
+        last_term = words[0]
         return _term_docs(index, words[0], field)
+
     found = parse_or()
     return [index["paper_ids"][doc] for doc in sorted(found)]
 
