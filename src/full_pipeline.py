@@ -353,9 +353,14 @@ def run_all(data_dir="data", output_dir="outputs"):
         "collection": {"documents": len(docs), "unique_terms": len(vocab),
                        "empty_abstracts": sum(not d["abstract"] for d in docs),
                        "duplicate_paper_ids_removed": None},
-        "preprocessing": {"policies": {k: len(v) for k, v in policies.items()},
-                          "stemming_examples": {w: stem_word(w) for w in list(sorted(vocab))[:20]},
-                          "lemmatization_examples": {w: lemma_word(w) for w in list(sorted(vocab))[:20]}},
+        "preprocessing": {
+            "policies": {k: len(v) for k, v in policies.items()},
+            "remaining_terms": {k: len(vocab - v) for k, v in policies.items()},
+            "stemmed_unique_terms": len({stem_word(w) for w in vocab}),
+            "lemmatized_unique_terms": len({lemma_word(w) for w in vocab}),
+            "stemming_examples": {w: stem_word(w) for w in list(sorted(vocab))[:20]},
+            "lemmatization_examples": {w: lemma_word(w) for w in list(sorted(vocab))[:20]}
+        },
         "distribution": zipf_heaps(counts, docs),
         "spimi": {}, "dictionary": {}, "compression": {}, "evaluation": {},
         "tolerant": {}, "noisy_channel": {}
