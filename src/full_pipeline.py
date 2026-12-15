@@ -13,7 +13,7 @@ from pathlib import Path
 
 from src.compression import vb_encode_number, vb_decode, gamma_encode_number, gamma_decode, to_gaps
 from src.evaluation import evaluate_set
-from src.tolerant import expand_permuterm, expand_kgram, correct_query, damerau_levenshtein
+from src.tolerant import expand_permuterm, expand_kgram, correct_query, damerau_levenshtein, jaccard
 from src.storage import save_compressed_index
 from src.spimi import write_blocks, merge_blocks
 
@@ -291,13 +291,19 @@ def noisy_channel_suggest(vocabulary, observed, counts):
     if observed in vocabulary:
         return observed
     best_word, best_score = observed, float("-inf")
+    ranked = []
     for candidate in vocabulary:
         if abs(len(candidate) - len(observed)) > 2:
             continue
+        similarity = jaccard(observed, candidate)
+        if similarity >= 0.15:
+            ranked.append((similarity, candidate))
+    ranked.sort(reverse=True)
+    for similarity, candidate in ranked[:50]:
         distance = damerau_levenshtein(observed, candidate)
         if distance > 2:
             continue
-        score = math.log(counts.get(candidate, 1) + 1) - 2.5 * distance
+        score = math.log(counts.get(candidate, 1) + 1) - 2.5 * distance + similarity
         if score > best_score or (score == best_score and candidate < best_word):
             best_word, best_score = candidate, score
     return best_word
