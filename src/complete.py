@@ -33,19 +33,37 @@ def load_json(path):
 def load_collection(csv_path, validation_path=None):
     rows = []
     malformed = []
+    extra_data = []
     with open(csv_path, encoding="utf-8-sig", newline="") as file:
-        reader = csv.DictReader(file)
+        reader = csv.reader(file)
+        header = next(reader, [])
         for row_number, row in enumerate(reader, 2):
-            title = (row.get("title") or "").strip()
-            paper_id = (row.get("paperId") or "").strip()
-            abstract = (row.get("abstract") or "").strip()
-            extra = [(key, value) for key, value in row.items()
-                     if key and key.lower().startswith("unnamed") and value and value.strip()]
-            if extra:
-                malformed.append({"row": row_number, "extra": extra})
+            if len(row) < 3:
+                malformed.append({"row": row_number, "reason": "fewer than three columns"})
+                continue
+            paper_id = (row[0] or "").strip()
+            title = (row[1] or "").strip()
+            # دو ستون انتهایی فایل، ستون‌های بدون نام استاد هستند.
+            if len(row) >= 5:
+                extra = [value.strip() for value in row[-2:]]
+                abstract = ",".join(row[2:-2]).strip()
+            else:
+                extra = [""] * (5 - len(row))
+                abstract = (row[2] or "").strip()
+            if any(extra):
+                extra_data.append({"row": row_number, "values": extra})
+            if len(row) > 5:
+                malformed.append({
+                    "row": row_number,
+                    "reason": "extra columns detected; abstract reconstructed from middle columns",
+                    "column_count": len(row)
+                })
             if paper_id and title:
                 rows.append({"paperId": paper_id, "title": title, "abstract": abstract,
                              "source_row": row_number})
+            else:
+                malformed.append({"row": row_number, "reason": "missing paperId or title"})
+
     relevant_ids = set()
     if validation_path and os.path.exists(validation_path):
         validation = load_json(validation_path)
@@ -62,18 +80,15 @@ def load_collection(csv_path, validation_path=None):
             by_id[paper_id] = len(kept)
             kept.append(doc)
             continue
-        old_index = by_id[paper_id]
-        old = kept[old_index]
+        old = kept[by_id[paper_id]]
         if old["title"].casefold() == doc["title"].casefold():
             duplicate_same.append(paper_id)
             if len(doc["abstract"]) > len(old["abstract"]):
                 old["abstract"] = doc["abstract"]
         else:
             duplicate_conflict.append(paper_id)
-            # هر دو مقاله با شناسه داخلی مستقل می‌مانند؛ paperId اصلی حفظ می‌شود.
             kept.append(doc)
 
-    # اطمینان از اینکه هر paperId موردنیاز اعتبارسنجی حداقل یک‌بار باقی مانده است.
     present = {doc["paperId"] for doc in kept}
     missing = relevant_ids - present
     if missing:
@@ -82,8 +97,10 @@ def load_collection(csv_path, validation_path=None):
     for doc_id, doc in enumerate(kept):
         doc["docID"] = doc_id
     load_collection.audit = {
-        "input_rows": len(rows), "kept_documents": len(kept),
-        "malformed_rows_with_extra_data": malformed,
+        "input_rows": len(rows),
+        "kept_documents": len(kept),
+        "malformed_rows": malformed,
+        "rows_with_extra_data": extra_data,
         "same_paper_duplicates": duplicate_same,
         "conflicting_duplicate_ids": duplicate_conflict,
         "missing_abstracts": sum(not d["abstract"] for d in kept),
