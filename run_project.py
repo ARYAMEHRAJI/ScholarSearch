@@ -34,7 +34,11 @@ def main():
         f"Unique terms: {result['collection']['unique_terms']}", "",
         "2. Preprocessing",
         "Four stopword policies: none, top 30 frequent terms, frequency > 1000, standard English list.",
-        "Stemming and lemmatization use transparent educational suffix rules.", "",
+        "Stemming and lemmatization use transparent educational suffix rules.",
+    ]
+    for policy, size in result["preprocessing"]["policies"].items():
+        lines.append(f"Stopword policy {policy}: {size} removed terms")
+    lines += ["",
         "3. Zipf and Heaps",
         f"Total tokens: {result['distribution']['total_tokens']}",
         f"Vocabulary size: {result['distribution']['unique_terms']}", "",
@@ -47,10 +51,16 @@ def main():
         f"Variable Byte bytes: {result['compression']['variable_byte_bytes']}",
         f"Gamma estimated bytes: {result['compression']['gamma_bytes_estimate']}",
         f"Variable Byte round trip: {result['compression']['vb_round_trip']}",
-        f"Gamma round trip: {result['compression']['gamma_round_trip']}", "", "6. Query evaluation"]
+        f"Gamma round trip: {result['compression']['gamma_round_trip']}",
+        f"Lazy gap-decoding verified: {result['compression'].get('lazy_decode_verified', False)}",
+        "Dictionary layouts: sorted array, hash table, blocked dictionary, front coding.",
+        "", "6. Query evaluation"]
     for query, metrics in result["evaluation"].items():
         lines.append(f"{query}: retrieved={metrics['retrieved']}, precision={metrics['precision']:.4f}, recall={metrics['recall']:.4f}, F1={metrics['F1']:.4f}")
-    lines += ["", "7. Noisy channel",
+    lines += ["", "Wildcard checks"]
+    for row in result["tolerant"]["wildcard"]:
+        lines.append(f"Query {row['query_id']}: Permuterm and K-gram agree={row['methods_agree']}")
+    lines += ["", "8. Noisy channel",
         f"Synthetic samples: {result['noisy_channel']['samples']}",
         f"Correct predictions: {result['noisy_channel'].get('correct', 0)}",
         f"Accuracy: {result['noisy_channel']['accuracy']:.4f}",
