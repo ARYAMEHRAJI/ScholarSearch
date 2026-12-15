@@ -34,10 +34,12 @@ def load_collection(csv_path, validation_path=None):
     rows = []
     malformed = []
     extra_data = []
+    raw_row_count = 0
     with open(csv_path, encoding="utf-8-sig", newline="") as file:
         reader = csv.reader(file)
         header = next(reader, [])
         for row_number, row in enumerate(reader, 2):
+            raw_row_count += 1
             if len(row) < 3:
                 malformed.append({"row": row_number, "reason": "fewer than three columns"})
                 continue
@@ -97,7 +99,7 @@ def load_collection(csv_path, validation_path=None):
     for doc_id, doc in enumerate(kept):
         doc["docID"] = doc_id
     load_collection.audit = {
-        "input_rows": len(rows),
+        "input_rows": raw_row_count,
         "kept_documents": len(kept),
         "malformed_rows": malformed,
         "rows_with_extra_data": extra_data,
