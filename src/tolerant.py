@@ -32,9 +32,8 @@ def expand_permuterm(vocabulary, pattern):
     if pattern.count("*") != 1:
         return wildcard_brute_force(vocabulary, pattern)
     rotations = build_permuterm(vocabulary)
-    marked = pattern.replace("*", "$")
-    pivot = marked.index("$")
-    prefix = marked[pivot:] + marked[:pivot]
+    before, after = pattern.split("*")
+    prefix = after + "$" + before
     candidates = set()
     for rotation, word in rotations:
         if rotation.startswith(prefix):
