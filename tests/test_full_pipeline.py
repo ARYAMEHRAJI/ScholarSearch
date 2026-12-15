@@ -1,6 +1,7 @@
 import unittest
 from src.tolerant import expand_permuterm, expand_kgram
 from src.storage import save_compressed_index
+from src.spimi import write_blocks, merge_blocks
 import tempfile, os
 from src.full_pipeline import (
     tokenize, stem_word, lemma_word, build_index, simple_and,
@@ -57,6 +58,16 @@ class FullPipelineTests(unittest.TestCase):
             path = os.path.join(folder, "index.jsonl")
             lazy = save_compressed_index(self.index, path)
             self.assertEqual(lazy.get("title", "deep"), dict(self.index["title"]["deep"]))
+
+    def test_disk_spimi_matches_direct_index(self):
+        docs = [{"docID": 0, "paperId": "U", "title": "The ﬁrst formula", "abstract": "café data"}]
+        direct = build_index(docs)
+        with tempfile.TemporaryDirectory() as folder:
+            files = write_blocks(docs, folder, max_postings=2)
+            merged = merge_blocks(files)
+        for field in ("title", "abstract"):
+            expected = {word: dict(postings) for word, postings in direct[field].items()}
+            self.assertEqual(merged[field], expected)
 
     def test_dictionary_layouts(self):
         layouts = dictionary_layouts({"alpha", "alpine", "beta"})
