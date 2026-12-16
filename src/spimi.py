@@ -81,6 +81,7 @@ class BlockReader:
 
 
 # ---------- ادغام k-way با heapq ----------
+# ادغام چندطرفه با heap (کتاب IIR بخش 4.3)
 def merge_blocks(file_names, buffer_size=4096):
     """همه‌ی بلوک‌های یک فیلد را در یک گذر با heap ادغام می‌کند."""
     readers = []

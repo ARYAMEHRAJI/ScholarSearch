@@ -35,6 +35,7 @@ def vb_decode(data):
 
 
 # ---------- Elias Gamma ----------
+# کد گاما (کتاب IIR بخش 5.3.2)
 def gamma_encode_number(number):
     """کد گاما برای یک عدد بزرگ‌تر یا مساوی ۱ به صورت رشته بیت."""
     binary = bin(number)[2:]
@@ -252,6 +253,7 @@ class FixedWidthDictionary:
         return -1
 
 
+# دیکشنری به صورت رشته (کتاب IIR بخش 5.2)
 class StringDictionary:
     """(b) دیکشنری به صورت یک رشته‌ی بزرگ و یک اشاره‌گر برای هر واژه."""
     def __init__(self, terms):

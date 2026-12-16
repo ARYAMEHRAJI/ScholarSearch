@@ -1,7 +1,7 @@
 """معیارهای ارزیابی مجموعه‌ای: Precision، Recall و F1."""
 
 
-def evaluate_set(results, relevant):
+def evaluate_set(results, relevant) -> dict:
     """Precision، Recall و F1 را برای نتیجه‌ی یک پرس‌وجو حساب می‌کند."""
     results = set(results)
     relevant = set(relevant)

@@ -101,6 +101,7 @@ def phrase_docs(index, words_with_positions, field):
 
 
 # ---------- جست‌وجوی نزدیکی term1 /k term2 ----------
+# جست‌وجوی نزدیکی با موقعیت‌ها (کتاب IIR بخش 2.4.2)
 def proximity_docs_in_field(index, first, second, k, field):
     p1 = term_postings(index, field, first)
     p2 = term_postings(index, field, second)
@@ -253,7 +254,7 @@ def search(index, query):
     return result
 
 
-def boolean_search(index, query):
+def boolean_search(index, query: str) -> list:
     """پرس‌وجو را اجرا می‌کند و paperId ها را به ترتیب docID برمی‌گرداند."""
     doc_ids = search(index, query)
     result = []

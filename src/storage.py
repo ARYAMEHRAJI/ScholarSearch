@@ -13,7 +13,7 @@ SETTINGS = {"stopwords": set(), "use_stemming": True, "codec": "vb"}
 
 
 # ---------- ساخت ایندکس ----------
-def build_index(docs, out_dir, memory_budget):
+def build_index(docs: list, out_dir: str, memory_budget: int) -> None:
     """ایندکس را با SPIMI می‌سازد، ادغام می‌کند، فشرده می‌کند و ذخیره می‌کند."""
     blocks_dir = os.path.join(out_dir, "blocks")
     if os.path.exists(blocks_dir):
@@ -38,7 +38,7 @@ def build_index(docs, out_dir, memory_budget):
 
 
 # ---------- ذخیره‌ی باینری ----------
-def save_index(index, directory):
+def save_index(index: dict, directory: str) -> None:
     """دیکشنری فشرده و فایل posting هر فیلد را به صورت باینری ذخیره می‌کند."""
     os.makedirs(directory, exist_ok=True)
     codec = SETTINGS["codec"]
@@ -136,6 +136,6 @@ class Index:
         return self.dictionary[field][term][0]
 
 
-def load_index(index_dir):
+def load_index(index_dir: str) -> Index:
     """ایندکس ذخیره شده را بارگذاری می‌کند."""
     return Index(index_dir)

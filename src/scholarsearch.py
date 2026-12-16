@@ -23,7 +23,7 @@ AUDIT = {}
 
 
 # ---------- بخش صفر: خواندن و تمیز کردن داده ----------
-def load_collection(csv_path):
+def load_collection(csv_path: str) -> list:
     """فایل CSV را می‌خواند، ردیف‌های خراب و تکراری را درست می‌کند و لیست مقاله‌ها را برمی‌گرداند."""
     with open(csv_path, encoding="utf-8-sig", newline="") as file:
         rows = list(csv.reader(file))
@@ -114,7 +114,7 @@ def tokenize(text):
     return re.findall(r"[a-z0-9]+", normalize(text))
 
 
-def preprocess(text):
+def preprocess(text: str) -> list:
     """لیست (واژه، موقعیت) برمی‌گرداند؛ موقعیت از صفر و قبل از حذف stopword شمرده می‌شود."""
     tokens = tokenize(text)
     result = []

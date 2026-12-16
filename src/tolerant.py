@@ -61,6 +61,7 @@ def word_kgrams(word, k=3):
     return grams
 
 
+# ایندکس k-gram برای wildcard (کتاب IIR بخش 3.2.2)
 def build_kgram(vocabulary, k=3):
     """برای هر k-gram لیست واژه‌هایی که آن را دارند."""
     index = defaultdict(set)
@@ -139,6 +140,7 @@ def levenshtein(first, second):
     return table[-1][-1]
 
 
+# فاصله ویرایشی (کتاب IIR بخش 3.3.3)
 def damerau_levenshtein(first, second):
     """فاصله‌ی Damerau-Levenshtein که جابه‌جایی دو حرف کنار هم را هم یک خطا حساب می‌کند."""
     rows, cols = len(first) + 1, len(second) + 1
@@ -239,6 +241,7 @@ def build_confusion_matrices(pairs, surface_counts):
 ALPHABET_SIZE = 27  # ۲۶ حرف و علامت #
 
 
+# مدل کانال نویزی برای اصلاح املا (کتاب IIR بخش 3.3.5)
 def channel_probability(matrices, typo, correct):
     """احتمال P(x|w) با هموارسازی add-1."""
     i = 0

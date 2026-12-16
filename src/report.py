@@ -38,6 +38,7 @@ def build_report(out_dir="outputs", path="report.pdf"):
     p0, p1, p2, p3, p4, p5 = s["part0"], s["part1"], s["part2"], s["part3"], s["part4"], s["part5"]
     story = []
     story.append(Paragraph("ScholarSearch - Practical Assignment 1 Report", styles["Title"]))
+    story.append(Paragraph("Arya Mehraji &nbsp;&nbsp;|&nbsp;&nbsp; Student ID: 401152588", styles["Heading3"]))
     story.append(p("This report gives the results of running the notebook on the real data. All numbers come from that run."))
 
     # ---------- بخش صفر ----------
