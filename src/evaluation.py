@@ -1,18 +1,21 @@
-"""معیارهای ساده ارزیابی مجموعه نتایج."""
+"""معیارهای ارزیابی مجموعه‌ای: Precision، Recall و F1."""
+
 
 def evaluate_set(results, relevant):
-    """Precision، Recall و F1 برای دو مجموعه."""
+    """Precision، Recall و F1 را برای نتیجه‌ی یک پرس‌وجو حساب می‌کند."""
     results = set(results)
     relevant = set(relevant)
-    correct = len(results.intersection(relevant))
-    precision = correct / len(results) if results else 0
-    recall = correct / len(relevant) if relevant else 0
+    correct = len(results & relevant)
+    if len(results) == 0:
+        precision = 0
+    else:
+        precision = correct / len(results)
+    if len(relevant) == 0:
+        recall = 0
+    else:
+        recall = correct / len(relevant)
     if precision + recall == 0:
         f1 = 0
     else:
         f1 = 2 * precision * recall / (precision + recall)
     return {"precision": precision, "recall": recall, "F1": f1}
-
-def precision_recall_f1(results, relevant):
-    """نام جایگزین برای تابع ارزیابی."""
-    return evaluate_set(results, relevant)

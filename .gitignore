@@ -3,4 +3,6 @@ __pycache__/
 .ipynb_checkpoints/
 .venv/
 venv/
-outputs/
+ss_venv/
+index/
+outputs/blocks_*/

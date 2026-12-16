@@ -1,0 +1,1845 @@
+{
+ "part0": {
+  "raw_rows": 6185,
+  "rows_with_extra_columns": 27,
+  "repaired_titles": [
+   [
+    "Inhibitory effects of Japanese apricot (Prunus mume Siebold et Zucc.",
+    "Inhibitory effects of Japanese apricot (Prunus mume Siebold et Zucc., Ume) on Helicobacter pylori-related chronic gastritis"
+   ],
+   [
+    "Trastuzumab deruxtecan (T-DXd",
+    "Trastuzumab deruxtecan (T-DXd, DS-8201) in patients with HER2-mutated metastatic non-small cell lung cancer (NSCLC): Interim results of DESTINY-Lung01."
+   ],
+   [
+    "Computational Geometry&#8212",
+    "Computational Geometry&#8212, A Survey"
+   ],
+   [
+    "P.563&#8212",
+    "P.563&#8212, The ITU-T Standard for Single-Ended Speech Quality Assessment"
+   ],
+   [
+    "MB4-2 breakpoint in MMSET combined with del(17p) defines a subset of t(4",
+    "MB4-2 breakpoint in MMSET combined with del(17p) defines a subset of t(4, 14) multiple myeloma with very poor prognosis"
+   ],
+   [
+    "Immune evasion of severe acute respiratory syndrome coronavirus-2 (SARS-CoV-2)",
+    "Immune evasion of severe acute respiratory syndrome coronavirus-2 (SARS-CoV-2), molecular approaches"
+   ]
+  ],
+  "extra_columns_ignored": 21,
+  "truncated_abstracts": [
+   "67a75e0114e462b42bdad29e54869fb7f7031a4c",
+   "88acedff3037e2c5000fc8632e5be14f8c3873d7",
+   "85cdb0475cf31f5aef64f949c334e8fb35f9ba08"
+  ],
+  "same_paper_twice": [
+   "2a6f7f0d659c5f7dcd665064b71e7b751592c80e"
+  ],
+  "shared_id_different_papers": [
+   "fa57e1cbaa46211499749cc75172e9ced26ad539"
+  ],
+  "documents": 6184,
+  "empty_abstracts": 2252,
+  "relevant_kept": true
+ },
+ "part1": {
+  "S1": [
+   [
+    "the",
+    43056
+   ],
+   [
+    "of",
+    32290
+   ],
+   [
+    "and",
+    29087
+   ],
+   [
+    "in",
+    19889
+   ],
+   [
+    "to",
+    17820
+   ],
+   [
+    "a",
+    15364
+   ],
+   [
+    "for",
+    9981
+   ],
+   [
+    "with",
+    8389
+   ],
+   [
+    "is",
+    8047
+   ],
+   [
+    "that",
+    6559
+   ],
+   [
+    "we",
+    6271
+   ],
+   [
+    "on",
+    5966
+   ],
+   [
+    "by",
+    4893
+   ],
+   [
+    "this",
+    4729
+   ],
+   [
+    "as",
+    4674
+   ],
+   [
+    "are",
+    4299
+   ],
+   [
+    "an",
+    3506
+   ],
+   [
+    "from",
+    3483
+   ],
+   [
+    "data",
+    3285
+   ],
+   [
+    "based",
+    2916
+   ],
+   [
+    "were",
+    2588
+   ],
+   [
+    "was",
+    2578
+   ],
+   [
+    "be",
+    2530
+   ],
+   [
+    "which",
+    2458
+   ],
+   [
+    "can",
+    2342
+   ],
+   [
+    "using",
+    2332
+   ],
+   [
+    "cell",
+    2322
+   ],
+   [
+    "or",
+    2291
+   ],
+   [
+    "2",
+    2288
+   ],
+   [
+    "model",
+    2258
+   ]
+  ],
+  "S2": [
+   [
+    "the",
+    43056
+   ],
+   [
+    "of",
+    32290
+   ],
+   [
+    "and",
+    29087
+   ],
+   [
+    "in",
+    19889
+   ],
+   [
+    "to",
+    17820
+   ],
+   [
+    "a",
+    15364
+   ],
+   [
+    "for",
+    9981
+   ],
+   [
+    "with",
+    8389
+   ],
+   [
+    "is",
+    8047
+   ],
+   [
+    "that",
+    6559
+   ],
+   [
+    "we",
+    6271
+   ],
+   [
+    "on",
+    5966
+   ],
+   [
+    "by",
+    4893
+   ],
+   [
+    "this",
+    4729
+   ],
+   [
+    "as",
+    4674
+   ],
+   [
+    "are",
+    4299
+   ],
+   [
+    "an",
+    3506
+   ],
+   [
+    "from",
+    3483
+   ],
+   [
+    "data",
+    3285
+   ],
+   [
+    "based",
+    2916
+   ],
+   [
+    "were",
+    2588
+   ],
+   [
+    "was",
+    2578
+   ],
+   [
+    "be",
+    2530
+   ],
+   [
+    "which",
+    2458
+   ],
+   [
+    "can",
+    2342
+   ],
+   [
+    "using",
+    2332
+   ],
+   [
+    "cell",
+    2322
+   ],
+   [
+    "or",
+    2291
+   ],
+   [
+    "2",
+    2288
+   ],
+   [
+    "model",
+    2258
+   ],
+   [
+    "1",
+    2127
+   ],
+   [
+    "0",
+    2026
+   ],
+   [
+    "at",
+    2016
+   ],
+   [
+    "have",
+    1954
+   ],
+   [
+    "patients",
+    1949
+   ],
+   [
+    "results",
+    1933
+   ],
+   [
+    "our",
+    1930
+   ],
+   [
+    "learning",
+    1879
+   ],
+   [
+    "these",
+    1869
+   ],
+   [
+    "analysis",
+    1677
+   ],
+   [
+    "method",
+    1661
+   ],
+   [
+    "has",
+    1644
+   ],
+   [
+    "methods",
+    1621
+   ],
+   [
+    "image",
+    1620
+   ],
+   [
+    "cells",
+    1563
+   ],
+   [
+    "it",
+    1561
+   ],
+   [
+    "study",
+    1546
+   ],
+   [
+    "models",
+    1463
+   ],
+   [
+    "high",
+    1417
+   ],
+   [
+    "between",
+    1399
+   ],
+   [
+    "used",
+    1389
+   ],
+   [
+    "network",
+    1345
+   ],
+   [
+    "proposed",
+    1344
+   ],
+   [
+    "different",
+    1283
+   ],
+   [
+    "two",
+    1268
+   ],
+   [
+    "new",
+    1263
+   ],
+   [
+    "been",
+    1262
+   ],
+   [
+    "also",
+    1260
+   ],
+   [
+    "performance",
+    1254
+   ],
+   [
+    "their",
+    1239
+   ],
+   [
+    "cancer",
+    1235
+   ],
+   [
+    "not",
+    1228
+   ],
+   [
+    "such",
+    1225
+   ],
+   [
+    "human",
+    1089
+   ],
+   [
+    "its",
+    1085
+   ],
+   [
+    "disease",
+    1077
+   ],
+   [
+    "time",
+    1076
+   ],
+   [
+    "both",
+    1075
+   ],
+   [
+    "however",
+    1066
+   ],
+   [
+    "3",
+    1045
+   ],
+   [
+    "detection",
+    1045
+   ],
+   [
+    "more",
+    1043
+   ],
+   [
+    "video",
+    1024
+   ],
+   [
+    "approach",
+    1019
+   ],
+   [
+    "protein",
+    1016
+   ]
+  ],
+  "S3_size": 198,
+  "survival": {
+   "Translation Model Based on Deep Learning": {
+    "S0": [
+     "translation",
+     "model",
+     "based",
+     "on",
+     "deep",
+     "learning"
+    ],
+    "S1": [
+     "translation",
+     "deep",
+     "learning"
+    ],
+    "S2": [
+     "translation",
+     "deep"
+    ],
+    "S3": [
+     "translation",
+     "model",
+     "based",
+     "deep",
+     "learning"
+    ]
+   },
+   "deep neural network": {
+    "S0": [
+     "deep",
+     "neural",
+     "network"
+    ],
+    "S1": [
+     "deep",
+     "neural",
+     "network"
+    ],
+    "S2": [
+     "deep",
+     "neural"
+    ],
+    "S3": [
+     "deep",
+     "neural",
+     "network"
+    ]
+   },
+   "Dynamics Simulation and Density Functional Calculation": {
+    "S0": [
+     "dynamics",
+     "simulation",
+     "and",
+     "density",
+     "functional",
+     "calculation"
+    ],
+    "S1": [
+     "dynamics",
+     "simulation",
+     "density",
+     "functional",
+     "calculation"
+    ],
+    "S2": [
+     "dynamics",
+     "simulation",
+     "density",
+     "functional",
+     "calculation"
+    ],
+    "S3": [
+     "dynamics",
+     "simulation",
+     "density",
+     "functional",
+     "calculation"
+    ]
+   },
+   "Applications of multivariate data analysis for food": {
+    "S0": [
+     "applications",
+     "of",
+     "multivariate",
+     "data",
+     "analysis",
+     "for",
+     "food"
+    ],
+    "S1": [
+     "applications",
+     "multivariate",
+     "analysis",
+     "food"
+    ],
+    "S2": [
+     "applications",
+     "multivariate",
+     "food"
+    ],
+    "S3": [
+     "applications",
+     "multivariate",
+     "data",
+     "analysis",
+     "food"
+    ]
+   },
+   "Object Detection": {
+    "S0": [
+     "object",
+     "detection"
+    ],
+    "S1": [
+     "object",
+     "detection"
+    ],
+    "S2": [
+     "object"
+    ],
+    "S3": [
+     "object",
+     "detection"
+    ]
+   },
+   "Super-resolution microscopy and fluorescent probes": {
+    "S0": [
+     "super",
+     "resolution",
+     "microscopy",
+     "and",
+     "fluorescent",
+     "probes"
+    ],
+    "S1": [
+     "super",
+     "resolution",
+     "microscopy",
+     "fluorescent",
+     "probes"
+    ],
+    "S2": [
+     "super",
+     "resolution",
+     "microscopy",
+     "fluorescent",
+     "probes"
+    ],
+    "S3": [
+     "super",
+     "resolution",
+     "microscopy",
+     "fluorescent",
+     "probes"
+    ]
+   }
+  },
+  "chosen": "S3",
+  "vocab_sizes": {
+   "none": 34236,
+   "porter": 24618,
+   "wordnet": 28623
+  },
+  "examples": [
+   [
+    "networks",
+    "network",
+    "network"
+   ],
+   [
+    "network",
+    "network",
+    "network"
+   ],
+   [
+    "probes",
+    "probe",
+    "probe"
+   ],
+   [
+    "detection",
+    "detect",
+    "detection"
+   ],
+   [
+    "learning",
+    "learn",
+    "learn"
+   ],
+   [
+    "dynamics",
+    "dynam",
+    "dynamic"
+   ],
+   [
+    "applications",
+    "applic",
+    "application"
+   ]
+  ],
+  "titles_networks": 204,
+  "titles_network": 216,
+  "porter_match": 421,
+  "lemma_match": 421,
+  "heaps_k": 16.195166689162694,
+  "heaps_b": 0.5613752204729207,
+  "tokens": 876226,
+  "surface_vocab": 34236
+ },
+ "part2": {
+  "sweep": {
+   "20000": {
+    "title_blocks": 4,
+    "abstract_blocks": 18,
+    "blocks": 22,
+    "bytes": 7851405,
+    "build_time": 6.737897634506226,
+    "merge_time": 1.2860755920410156,
+    "same_as_reference": true
+   },
+   "100000": {
+    "title_blocks": 1,
+    "abstract_blocks": 4,
+    "blocks": 5,
+    "bytes": 7217965,
+    "build_time": 6.612004995346069,
+    "merge_time": 0.8856194019317627,
+    "same_as_reference": true
+   },
+   "500000": {
+    "title_blocks": 1,
+    "abstract_blocks": 1,
+    "blocks": 2,
+    "bytes": 6958178,
+    "build_time": 6.691900253295898,
+    "merge_time": 1.288703203201294,
+    "same_as_reference": true
+   }
+  },
+  "tokens_indexed": 587904,
+  "observed_index_terms": 24530,
+  "predicted_surface": 35109.35618806886,
+  "predicted_indexed": 28062.805296988234,
+  "title_terms": 8891,
+  "abstract_terms": 23285
+ },
+ "part3": {
+  "dictionary_sizes": {
+   "fixed_width": 686840,
+   "string": 427901,
+   "blocked_k4": 397240,
+   "front_coding_k4": 355828
+  },
+  "long_terms": 25,
+  "lookup_ok": true,
+  "k_sweep": {
+   "blocked_k4": {
+    "bytes": 397240,
+    "lookup_seconds": 0.09136795997619629,
+    "lookups": 49080
+   },
+   "front_coding_k4": {
+    "bytes": 355828,
+    "lookup_seconds": 0.08911418914794922,
+    "lookups": 49080
+   },
+   "blocked_k8": {
+    "bytes": 388042,
+    "lookup_seconds": 0.08921504020690918,
+    "lookups": 49080
+   },
+   "front_coding_k8": {
+    "bytes": 348486,
+    "lookup_seconds": 0.08642148971557617,
+    "lookups": 49080
+   },
+   "blocked_k16": {
+    "bytes": 383443,
+    "lookup_seconds": 0.08644986152648926,
+    "lookups": 49080
+   },
+   "front_coding_k16": {
+    "bytes": 349822,
+    "lookup_seconds": 0.08616852760314941,
+    "lookups": 49080
+   },
+   "k4_work": {
+    "comparisons": 371985,
+    "front_decoded_chars": 329028
+   },
+   "k8_work": {
+    "comparisons": 396523,
+    "front_decoded_chars": 526950
+   },
+   "k16_work": {
+    "comparisons": 470129,
+    "front_decoded_chars": 942437
+   }
+  },
+  "postings": {
+   "title_raw": {
+    "bytes": 726684,
+    "decode_time": 0.037416934967041016
+   },
+   "title_vb": {
+    "bytes": 211560,
+    "decode_time": 0.02974224090576172
+   },
+   "title_gamma": {
+    "bytes": 159745,
+    "decode_time": 0.10685443878173828
+   },
+   "abstract_raw": {
+    "bytes": 4855972,
+    "decode_time": 0.2453899383544922
+   },
+   "abstract_vb": {
+    "bytes": 1414246,
+    "decode_time": 0.16713213920593262
+   },
+   "abstract_gamma": {
+    "bytes": 1279251,
+    "decode_time": 0.768571138381958
+   }
+  },
+  "bits": {
+   "title_raw": [
+    32.0,
+    32.0
+   ],
+   "title_vb": [
+    11.974733202566574,
+    8.0
+   ],
+   "title_gamma": [
+    14.09478373616144,
+    5.453622361665716
+   ],
+   "abstract_raw": [
+    32.0,
+    32.0
+   ],
+   "abstract_vb": [
+    9.793472631952566,
+    9.871749827651367
+   ],
+   "abstract_gamma": [
+    10.366127277276403,
+    11.431241916706707
+   ]
+  },
+  "round_trip": {
+   "raw": {
+    "round_trip": true,
+    "lists_checked": 32176
+   },
+   "vb": {
+    "round_trip": true,
+    "lists_checked": 32176
+   },
+   "gamma": {
+    "round_trip": true,
+    "lists_checked": 32176
+   }
+  },
+  "loaded_same": true
+ },
+ "part4": {
+  "tables": {
+   "title": [
+    [
+     "Translation Model Based on Deep Learning",
+     "and",
+     4,
+     "1.000",
+     "0.400",
+     "0.571"
+    ],
+    [
+     "Translation Model Based on Deep Learning",
+     "or",
+     1484,
+     "0.007",
+     "1.000",
+     "0.013"
+    ],
+    [
+     "Translation Model Based on Deep Learning",
+     "phrase",
+     1,
+     "1.000",
+     "0.100",
+     "0.182"
+    ],
+    [
+     "deep neural network",
+     "and",
+     49,
+     "0.184",
+     "0.900",
+     "0.305"
+    ],
+    [
+     "deep neural network",
+     "or",
+     658,
+     "0.015",
+     "1.000",
+     "0.030"
+    ],
+    [
+     "deep neural network",
+     "phrase",
+     34,
+     "0.235",
+     "0.800",
+     "0.364"
+    ],
+    [
+     "Dynamics Simulation and Density Functional Calculation",
+     "and",
+     5,
+     "1.000",
+     "0.500",
+     "0.667"
+    ],
+    [
+     "Dynamics Simulation and Density Functional Calculation",
+     "or",
+     286,
+     "0.035",
+     "1.000",
+     "0.068"
+    ],
+    [
+     "Dynamics Simulation and Density Functional Calculation",
+     "phrase",
+     1,
+     "1.000",
+     "0.100",
+     "0.182"
+    ],
+    [
+     "Applications of multivariate data analysis for food",
+     "and",
+     2,
+     "0.500",
+     "0.100",
+     "0.167"
+    ],
+    [
+     "Applications of multivariate data analysis for food",
+     "or",
+     782,
+     "0.013",
+     "1.000",
+     "0.025"
+    ],
+    [
+     "Applications of multivariate data analysis for food",
+     "phrase",
+     1,
+     "0.000",
+     "0.000",
+     "0.000"
+    ],
+    [
+     "Object Detection",
+     "and",
+     36,
+     "0.278",
+     "1.000",
+     "0.435"
+    ],
+    [
+     "Object Detection",
+     "or",
+     354,
+     "0.028",
+     "1.000",
+     "0.055"
+    ],
+    [
+     "Object Detection",
+     "phrase",
+     32,
+     "0.312",
+     "1.000",
+     "0.476"
+    ],
+    [
+     "Super-resolution microscopy and fluorescent probes",
+     "and",
+     9,
+     "1.000",
+     "0.900",
+     "0.947"
+    ],
+    [
+     "Super-resolution microscopy and fluorescent probes",
+     "or",
+     125,
+     "0.080",
+     "1.000",
+     "0.148"
+    ],
+    [
+     "Super-resolution microscopy and fluorescent probes",
+     "phrase",
+     2,
+     "1.000",
+     "0.200",
+     "0.333"
+    ]
+   ],
+   "abstract": [
+    [
+     "Translation Model Based on Deep Learning",
+     "and",
+     8,
+     "0.750",
+     "0.600",
+     "0.667"
+    ],
+    [
+     "Translation Model Based on Deep Learning",
+     "or",
+     2442,
+     "0.003",
+     "0.800",
+     "0.007"
+    ],
+    [
+     "Translation Model Based on Deep Learning",
+     "phrase",
+     0,
+     "0.000",
+     "0.000",
+     "0.000"
+    ],
+    [
+     "deep neural network",
+     "and",
+     199,
+     "0.035",
+     "0.700",
+     "0.067"
+    ],
+    [
+     "deep neural network",
+     "or",
+     1021,
+     "0.008",
+     "0.800",
+     "0.016"
+    ],
+    [
+     "deep neural network",
+     "phrase",
+     83,
+     "0.060",
+     "0.500",
+     "0.108"
+    ],
+    [
+     "Dynamics Simulation and Density Functional Calculation",
+     "and",
+     8,
+     "1.000",
+     "0.800",
+     "0.889"
+    ],
+    [
+     "Dynamics Simulation and Density Functional Calculation",
+     "or",
+     1318,
+     "0.007",
+     "0.900",
+     "0.014"
+    ],
+    [
+     "Dynamics Simulation and Density Functional Calculation",
+     "phrase",
+     0,
+     "0.000",
+     "0.000",
+     "0.000"
+    ],
+    [
+     "Applications of multivariate data analysis for food",
+     "and",
+     7,
+     "1.000",
+     "0.700",
+     "0.824"
+    ],
+    [
+     "Applications of multivariate data analysis for food",
+     "or",
+     2153,
+     "0.005",
+     "1.000",
+     "0.009"
+    ],
+    [
+     "Applications of multivariate data analysis for food",
+     "phrase",
+     0,
+     "0.000",
+     "0.000",
+     "0.000"
+    ],
+    [
+     "Object Detection",
+     "and",
+     132,
+     "0.053",
+     "0.700",
+     "0.099"
+    ],
+    [
+     "Object Detection",
+     "or",
+     925,
+     "0.009",
+     "0.800",
+     "0.017"
+    ],
+    [
+     "Object Detection",
+     "phrase",
+     64,
+     "0.109",
+     "0.700",
+     "0.189"
+    ],
+    [
+     "Super-resolution microscopy and fluorescent probes",
+     "and",
+     7,
+     "1.000",
+     "0.700",
+     "0.824"
+    ],
+    [
+     "Super-resolution microscopy and fluorescent probes",
+     "or",
+     352,
+     "0.023",
+     "0.800",
+     "0.044"
+    ],
+    [
+     "Super-resolution microscopy and fluorescent probes",
+     "phrase",
+     0,
+     "0.000",
+     "0.000",
+     "0.000"
+    ]
+   ],
+   "both": [
+    [
+     "Translation Model Based on Deep Learning",
+     "and",
+     10,
+     "0.800",
+     "0.800",
+     "0.800"
+    ],
+    [
+     "Translation Model Based on Deep Learning",
+     "or",
+     2986,
+     "0.003",
+     "1.000",
+     "0.007"
+    ],
+    [
+     "Translation Model Based on Deep Learning",
+     "phrase",
+     1,
+     "1.000",
+     "0.100",
+     "0.182"
+    ],
+    [
+     "deep neural network",
+     "and",
+     232,
+     "0.043",
+     "1.000",
+     "0.083"
+    ],
+    [
+     "deep neural network",
+     "or",
+     1246,
+     "0.008",
+     "1.000",
+     "0.016"
+    ],
+    [
+     "deep neural network",
+     "phrase",
+     100,
+     "0.090",
+     "0.900",
+     "0.164"
+    ],
+    [
+     "Dynamics Simulation and Density Functional Calculation",
+     "and",
+     10,
+     "1.000",
+     "1.000",
+     "1.000"
+    ],
+    [
+     "Dynamics Simulation and Density Functional Calculation",
+     "or",
+     1442,
+     "0.007",
+     "1.000",
+     "0.014"
+    ],
+    [
+     "Dynamics Simulation and Density Functional Calculation",
+     "phrase",
+     1,
+     "1.000",
+     "0.100",
+     "0.182"
+    ],
+    [
+     "Applications of multivariate data analysis for food",
+     "and",
+     10,
+     "0.900",
+     "0.900",
+     "0.900"
+    ],
+    [
+     "Applications of multivariate data analysis for food",
+     "or",
+     2514,
+     "0.004",
+     "1.000",
+     "0.008"
+    ],
+    [
+     "Applications of multivariate data analysis for food",
+     "phrase",
+     1,
+     "0.000",
+     "0.000",
+     "0.000"
+    ],
+    [
+     "Object Detection",
+     "and",
+     147,
+     "0.068",
+     "1.000",
+     "0.127"
+    ],
+    [
+     "Object Detection",
+     "or",
+     1082,
+     "0.009",
+     "1.000",
+     "0.018"
+    ],
+    [
+     "Object Detection",
+     "phrase",
+     75,
+     "0.133",
+     "1.000",
+     "0.235"
+    ],
+    [
+     "Super-resolution microscopy and fluorescent probes",
+     "and",
+     10,
+     "1.000",
+     "1.000",
+     "1.000"
+    ],
+    [
+     "Super-resolution microscopy and fluorescent probes",
+     "or",
+     408,
+     "0.025",
+     "1.000",
+     "0.048"
+    ],
+    [
+     "Super-resolution microscopy and fluorescent probes",
+     "phrase",
+     2,
+     "1.000",
+     "0.200",
+     "0.333"
+    ]
+   ]
+  },
+  "custom": [
+   [
+    "title:(object AND detection) AND NOT abstract:\"remote sensing\"",
+    36,
+    "b9b4e05f, 2a6f7f0d, 962dc29f, ca1d0a2c, e2751a89"
+   ],
+   [
+    "deep AND (neural OR convolutional) AND NOT segmentation",
+    235,
+    "b9b4e05f, 55f0b54f, 4668306b, 353d401a, 82a99e0d"
+   ],
+   [
+    "deep neural /3 network",
+    229,
+    "55f0b54f, 4668306b, 353d401a, 82a99e0d, 4c20e7f9"
+   ],
+   [
+    "(\"machine learning\" OR \"deep learning\") AND NOT survey AND title:image",
+    58,
+    "84753a02, c4d65259, 88004a04, 2eae1686, 4295d9b0"
+   ],
+   [
+    "(graph /2 neural) AND (network OR networks) AND NOT (social OR citation)",
+    42,
+    "721d0265, 9b1d8138, 25fcf6c8, 59faa107, 5eee61e4"
+   ]
+  ]
+ },
+ "part5": {
+  "single": {
+   "neur*": 77,
+   "*scopy": 8,
+   "micro*scopy": 1,
+   "*ation*": 962,
+   "fluor*cent": 1,
+   "red*": 39,
+   "pro*ing": 24,
+   "b*": 1289
+  },
+  "permuterm_size": 5645895,
+  "kgram_size": 2448342,
+  "permuterm_rotations": 295995,
+  "kgrams": 13146,
+  "wildcard": [
+   {
+    "query_id": 1,
+    "query": "transl* model* based on deep learn*",
+    "slots": [
+     [
+      "transl*",
+      18,
+      ""
+     ],
+     [
+      "model*",
+      16,
+      ""
+     ],
+     [
+      "based",
+      1,
+      ""
+     ],
+     [
+      "on",
+      0,
+      "stopword"
+     ],
+     [
+      "deep",
+      1,
+      ""
+     ],
+     [
+      "learn*",
+      11,
+      ""
+     ]
+    ],
+    "results": 10,
+    "precision": 0.8,
+    "recall": 0.8,
+    "F1": 0.8000000000000002
+   },
+   {
+    "query_id": 2,
+    "query": "deep neur* net*",
+    "slots": [
+     [
+      "deep",
+      1,
+      ""
+     ],
+     [
+      "neur*",
+      77,
+      ""
+     ],
+     [
+      "net*",
+      14,
+      ""
+     ]
+    ],
+    "results": 234,
+    "precision": 0.042735042735042736,
+    "recall": 1.0,
+    "F1": 0.08196721311475409
+   },
+   {
+    "query_id": 3,
+    "query": "dynam* simul* and dens* function* calcul*",
+    "slots": [
+     [
+      "dynam*",
+      8,
+      ""
+     ],
+     [
+      "simul*",
+      13,
+      ""
+     ],
+     [
+      "and",
+      0,
+      "stopword"
+     ],
+     [
+      "dens*",
+      10,
+      ""
+     ],
+     [
+      "function*",
+      13,
+      ""
+     ],
+     [
+      "calcul*",
+      7,
+      ""
+     ]
+    ],
+    "results": 10,
+    "precision": 1.0,
+    "recall": 1.0,
+    "F1": 1.0
+   },
+   {
+    "query_id": 4,
+    "query": "applic* of multivar* data analy* for food",
+    "slots": [
+     [
+      "applic*",
+      7,
+      ""
+     ],
+     [
+      "of",
+      0,
+      "stopword"
+     ],
+     [
+      "multivar*",
+      4,
+      ""
+     ],
+     [
+      "data",
+      1,
+      ""
+     ],
+     [
+      "analy*",
+      26,
+      ""
+     ],
+     [
+      "for",
+      0,
+      "stopword"
+     ],
+     [
+      "food",
+      1,
+      ""
+     ]
+    ],
+    "results": 10,
+    "precision": 0.9,
+    "recall": 0.9,
+    "F1": 0.9
+   },
+   {
+    "query_id": 5,
+    "query": "obj*ct detect*",
+    "slots": [
+     [
+      "obj*ct",
+      1,
+      ""
+     ],
+     [
+      "detect*",
+      12,
+      ""
+     ]
+    ],
+    "results": 148,
+    "precision": 0.06756756756756757,
+    "recall": 1.0,
+    "F1": 0.12658227848101267
+   },
+   {
+    "query_id": 6,
+    "query": "super-res*lution micros*py and fluoresc* prob*",
+    "slots": [
+     [
+      "super",
+      1,
+      ""
+     ],
+     [
+      "res*lution",
+      1,
+      ""
+     ],
+     [
+      "micros*py",
+      1,
+      ""
+     ],
+     [
+      "and",
+      0,
+      "stopword"
+     ],
+     [
+      "fluoresc*",
+      3,
+      ""
+     ],
+     [
+      "prob*",
+      22,
+      ""
+     ]
+    ],
+    "results": 10,
+    "precision": 1.0,
+    "recall": 1.0,
+    "F1": 1.0
+   }
+  ],
+  "accuracy": 0.8666666666666667,
+  "wrong_words": 15,
+  "fixed_words": 13,
+  "miscorrections": [
+   [
+    "modle",
+    "models",
+    "model"
+   ],
+   [
+    "netwrok",
+    "networks",
+    "network"
+   ]
+  ],
+  "lev_compare": [
+   [
+    "nueral",
+    "neural",
+    [
+     [
+      "mural",
+      2
+     ],
+     [
+      "nepal",
+      2
+     ],
+     [
+      "neutral",
+      2
+     ],
+     [
+      "rural",
+      2
+     ],
+     [
+      "tural",
+      2
+     ]
+    ],
+    5
+   ],
+   [
+    "netwrok",
+    "network",
+    [],
+    0
+   ]
+  ],
+  "grid": [
+   [
+    0.4766666666666667,
+    0.48,
+    0.4766666666666667,
+    0.47,
+    0.45666666666666667,
+    0.41
+   ],
+   [
+    0.6333333333333333,
+    0.6366666666666667,
+    0.6433333333333333,
+    0.5666666666666667,
+    0.5266666666666666,
+    0.44333333333333336
+   ],
+   [
+    0.7166666666666667,
+    0.72,
+    0.6933333333333334,
+    0.6166666666666667,
+    0.5633333333333334,
+    0.4666666666666667
+   ],
+   [
+    0.7233333333333334,
+    0.7266666666666667,
+    0.7066666666666667,
+    0.62,
+    0.5666666666666667,
+    0.4666666666666667
+   ],
+   [
+    0.7233333333333334,
+    0.7266666666666667,
+    0.7166666666666667,
+    0.6333333333333333,
+    0.5733333333333334,
+    0.4633333333333333
+   ]
+  ],
+  "taus": [
+   0.0,
+   0.1,
+   0.2,
+   0.3,
+   0.4,
+   0.5
+  ],
+  "lambdas": [
+   0.0,
+   0.5,
+   1.0,
+   1.5,
+   2.0
+  ],
+  "training_ops": {
+   "delete": 78,
+   "substitute": 68,
+   "transpose": 78,
+   "insert": 76
+  },
+  "robust": [
+   [
+    "Translation Model Based on Deep Learning",
+    "clean",
+    10,
+    "0.800",
+    "0.800",
+    "0.800"
+   ],
+   [
+    "Translation Model Based on Deep Learning",
+    "noisy",
+    0,
+    "0.000",
+    "0.000",
+    "0.000"
+   ],
+   [
+    "Translation Model Based on Deep Learning",
+    "corrected",
+    10,
+    "0.800",
+    "0.800",
+    "0.800"
+   ],
+   [
+    "Translation Model Based on Deep Learning",
+    "wildcard",
+    10,
+    "0.800",
+    "0.800",
+    "0.800"
+   ],
+   [
+    "deep neural network",
+    "clean",
+    232,
+    "0.043",
+    "1.000",
+    "0.083"
+   ],
+   [
+    "deep neural network",
+    "noisy",
+    0,
+    "0.000",
+    "0.000",
+    "0.000"
+   ],
+   [
+    "deep neural network",
+    "corrected",
+    232,
+    "0.043",
+    "1.000",
+    "0.083"
+   ],
+   [
+    "deep neural network",
+    "wildcard",
+    234,
+    "0.043",
+    "1.000",
+    "0.082"
+   ],
+   [
+    "Dynamics Simulation and Density Functional Calculation",
+    "clean",
+    10,
+    "1.000",
+    "1.000",
+    "1.000"
+   ],
+   [
+    "Dynamics Simulation and Density Functional Calculation",
+    "noisy",
+    0,
+    "0.000",
+    "0.000",
+    "0.000"
+   ],
+   [
+    "Dynamics Simulation and Density Functional Calculation",
+    "corrected",
+    10,
+    "1.000",
+    "1.000",
+    "1.000"
+   ],
+   [
+    "Dynamics Simulation and Density Functional Calculation",
+    "wildcard",
+    10,
+    "1.000",
+    "1.000",
+    "1.000"
+   ],
+   [
+    "Applications of multivariate data analysis for food",
+    "clean",
+    10,
+    "0.900",
+    "0.900",
+    "0.900"
+   ],
+   [
+    "Applications of multivariate data analysis for food",
+    "noisy",
+    0,
+    "0.000",
+    "0.000",
+    "0.000"
+   ],
+   [
+    "Applications of multivariate data analysis for food",
+    "corrected",
+    10,
+    "0.900",
+    "0.900",
+    "0.900"
+   ],
+   [
+    "Applications of multivariate data analysis for food",
+    "wildcard",
+    10,
+    "0.900",
+    "0.900",
+    "0.900"
+   ],
+   [
+    "Object Detection",
+    "clean",
+    147,
+    "0.068",
+    "1.000",
+    "0.127"
+   ],
+   [
+    "Object Detection",
+    "noisy",
+    0,
+    "0.000",
+    "0.000",
+    "0.000"
+   ],
+   [
+    "Object Detection",
+    "corrected",
+    147,
+    "0.068",
+    "1.000",
+    "0.127"
+   ],
+   [
+    "Object Detection",
+    "wildcard",
+    148,
+    "0.068",
+    "1.000",
+    "0.127"
+   ],
+   [
+    "Super-resolution microscopy and fluorescent probes",
+    "clean",
+    10,
+    "1.000",
+    "1.000",
+    "1.000"
+   ],
+   [
+    "Super-resolution microscopy and fluorescent probes",
+    "noisy",
+    0,
+    "0.000",
+    "0.000",
+    "0.000"
+   ],
+   [
+    "Super-resolution microscopy and fluorescent probes",
+    "corrected",
+    10,
+    "1.000",
+    "1.000",
+    "1.000"
+   ],
+   [
+    "Super-resolution microscopy and fluorescent probes",
+    "wildcard",
+    10,
+    "1.000",
+    "1.000",
+    "1.000"
+   ]
+  ]
+ },
+ "runtime": 138.0534131526947
+}

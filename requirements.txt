@@ -1,2 +1,8 @@
-matplotlib>=3.7
-reportlab>=4.0
+numpy
+pandas
+matplotlib
+nltk
+reportlab
+jupyter
+nbclient
+ipykernel

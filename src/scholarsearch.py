@@ -1,88 +1,211 @@
-"""توابع پایه ScholarSearch با دستورهای ساده پایتون."""
-import csv, json, re, unicodedata
-from collections import Counter, defaultdict
+"""بخش صفر و یک: خواندن و تمیز کردن داده، پیش‌پردازش متن و سیاست‌های stopword."""
+import csv
+import re
+import unicodedata
+from collections import Counter
 
-def normalize(text):
-    """یکسان‌سازی یونیکد و کوچک‌کردن حروف."""
-    return unicodedata.normalize("NFKC", str(text or "")).casefold().replace("’", "'")
+# دانه ثابت برای همه کارهای تصادفی پروژه
+SEED = 42
 
-def tokenize(text):
-    """کلمات و عددها را جدا می‌کند؛ خط تیره جداکننده است."""
-    return re.findall(r"[a-z0-9]+", normalize(text))
+# این شش ردیف با چشم بررسی شدند: عنوان آن‌ها ویرگول داشته و بدون گیومه ذخیره شده،
+# برای همین ادامه‌ی عنوان به ستون چکیده رفته و چکیده (که خالی بوده) حذف شده است.
+MISPARSED_TITLE_IDS = {
+    "ec69c4466955858e0a8607b7a58d940f1f77d55d",
+    "dfb21953d40b5282c9e47650f8b2aad71a7b921f",
+    "a595e1947ee5f4e6c7d37ae05abbb895e47aed9e",
+    "a14e549d58d595ef1b85e1e7304047813f319db0",
+    "153d2bd362586070be934410628e58dc5696575c",
+    "cfc76361cbbb7ff159c2249deea01a3233494518",
+}
 
-def preprocess(text):
-    """فهرست (واژه، موقعیت) می‌دهد؛ موقعیت قبل از حذف stopword است."""
-    return [(word, position) for position, word in enumerate(tokenize(text))]
+# اطلاعات مربوط به تمیز کردن داده که در گزارش استفاده می‌شود
+AUDIT = {}
 
+
+# ---------- بخش صفر: خواندن و تمیز کردن داده ----------
 def load_collection(csv_path):
-    """CSV را می‌خواند و docID متراکم می‌سازد."""
-    documents, seen = [], {}
+    """فایل CSV را می‌خواند، ردیف‌های خراب و تکراری را درست می‌کند و لیست مقاله‌ها را برمی‌گرداند."""
     with open(csv_path, encoding="utf-8-sig", newline="") as file:
-        for row in csv.DictReader(file):
-            paper_id = (row.get("paperId") or "").strip()
-            title = (row.get("title") or "").strip()
-            abstract = (row.get("abstract") or "").strip()
-            if not paper_id or not title:
+        rows = list(csv.reader(file))
+    rows = rows[1:]
+    AUDIT.clear()
+    AUDIT["raw_rows"] = len(rows)
+    AUDIT["rows_with_extra_columns"] = 0
+    AUDIT["repaired_titles"] = []
+    AUDIT["extra_columns_ignored"] = 0
+    AUDIT["truncated_abstracts"] = []
+
+    papers = []
+    for row in rows:
+        paper_id = row[0].strip()
+        title = row[1].strip()
+        abstract = row[2].strip()
+        extra = [value for value in row[3:] if value.strip()]
+        if extra:
+            AUDIT["rows_with_extra_columns"] += 1
+            if paper_id in MISPARSED_TITLE_IDS:
+                # ادامه‌ی عنوان را با ویرگول به اول عنوان می‌چسبانیم
+                fixed_title = title + ", " + abstract
+                AUDIT["repaired_titles"].append((title, fixed_title))
+                title = fixed_title
+                abstract = ""
+            else:
+                # ستون‌های اضافه لیست شناسه‌ی مقاله‌های دیگر هستند و به جست‌وجو ربطی ندارند
+                AUDIT["extra_columns_ignored"] += 1
+                # اگر چکیده بدون گیومه بوده و ویرگول داشته، از محل ویرگول بریده شده است
+                if abstract and not abstract.endswith((".", "!", "?")):
+                    AUDIT["truncated_abstracts"].append(paper_id)
+        papers.append({"paperId": paper_id, "title": title, "abstract": abstract})
+
+    # ---------- شناسه‌های تکراری ----------
+    documents = []
+    first_seen = {}
+    AUDIT["same_paper_twice"] = []
+    AUDIT["shared_id_different_papers"] = []
+    for paper in papers:
+        pid = paper["paperId"]
+        if pid in first_seen:
+            old = first_seen[pid]
+            same_title = old["title"].casefold() == paper["title"].casefold()
+            if same_title:
+                # یک مقاله دو بار آمده: فقط نسخه‌ی اول را نگه می‌داریم
+                AUDIT["same_paper_twice"].append(pid)
+                if len(paper["abstract"]) > len(old["abstract"]):
+                    old["abstract"] = paper["abstract"]
                 continue
-            if paper_id in seen and seen[paper_id]["title"].casefold() == title.casefold():
-                old = seen[paper_id]
-                if len(abstract) > len(old["abstract"]):
-                    old["abstract"] = abstract
-                continue
-            document = {"docID": len(documents), "paperId": paper_id, "title": title, "abstract": abstract}
-            documents.append(document)
-            if paper_id not in seen:
-                seen[paper_id] = document
+            else:
+                # دو مقاله‌ی متفاوت یک شناسه دارند: هر دو را نگه می‌داریم
+                AUDIT["shared_id_different_papers"].append(pid)
+        else:
+            first_seen[pid] = paper
+        documents.append(paper)
+
+    # ---------- شماره‌ی داخلی سند ----------
+    for number, document in enumerate(documents):
+        document["docID"] = number
+
+    AUDIT["documents"] = len(documents)
+    AUDIT["empty_abstracts"] = sum(1 for d in documents if not d["abstract"])
     return documents
 
+
+def load_validation(path):
+    """فایل validation را می‌خواند و فاصله‌ی اضافه در کلیدها را حذف می‌کند."""
+    import json
+    with open(path, encoding="utf-8") as file:
+        raw = json.load(file)
+    clean = {}
+    for query, relevant in raw.items():
+        clean[query.strip()] = relevant
+    return clean
+
+
+# ---------- بخش یک: نرمال‌سازی و توکن‌سازی ----------
+def normalize(text):
+    """یونیکد را یکسان می‌کند، حروف را کوچک می‌کند و آپاستروف را حذف می‌کند."""
+    text = unicodedata.normalize("NFKC", str(text or ""))
+    text = text.casefold()
+    text = text.replace("'", "").replace("’", "")
+    return text
+
+
+def tokenize(text):
+    """توکن‌ساز با عبارت منظم؛ خط تیره کلمه‌ها را جدا می‌کند."""
+    return re.findall(r"[a-z0-9]+", normalize(text))
+
+
+def preprocess(text):
+    """لیست (واژه، موقعیت) برمی‌گرداند؛ موقعیت از صفر و قبل از حذف stopword شمرده می‌شود."""
+    tokens = tokenize(text)
+    result = []
+    for position, word in enumerate(tokens):
+        result.append((word, position))
+    return result
+
+
+def surface_tokens(text):
+    """واژه‌های سطحی (بدون stemming) برای wildcard و اصلاح املا."""
+    return tokenize(text)
+
+
+# ---------- فراوانی واژه‌ها در کل مجموعه ----------
 def count_words(documents):
-    """فراوانی کل واژه‌ها در عنوان و چکیده."""
+    """فراوانی هر واژه در عنوان و چکیده با هم."""
     counts = Counter()
     for document in documents:
         counts.update(tokenize(document["title"]))
         counts.update(tokenize(document["abstract"]))
     return counts
 
-def make_stopword_sets(documents, english_stopwords=None):
-    """چهار سیاست S0 تا S3."""
+
+# ---------- چهار سیاست stopword ----------
+def download_nltk_data():
+    """اگر داده‌های NLTK روی سیستم نباشند آن‌ها را دانلود می‌کند."""
+    import nltk
+    for name in ["stopwords", "wordnet", "omw-1.4"]:
+        try:
+            nltk.data.find("corpora/" + name)
+        except LookupError:
+            nltk.download(name, quiet=True)
+
+
+def make_stopword_sets(documents):
+    """چهار سیاست S0 تا S3 را می‌سازد."""
+    download_nltk_data()
+    from nltk.corpus import stopwords
     counts = count_words(documents)
-    s1 = set(word for word, count in counts.most_common(30))
-    s2 = set(word for word, count in counts.items() if count > 1000)
-    return {"S0": set(), "S1": s1, "S2": s2, "S3": set(english_stopwords or [])}, counts
+    s1 = set()
+    for word, count in counts.most_common(30):
+        s1.add(word)
+    s2 = set()
+    for word, count in counts.items():
+        if count > 1000:
+            s2.add(word)
+    s3 = set(stopwords.words("english"))
+    policies = {"S0": set(), "S1": s1, "S2": s2, "S3": s3}
+    return policies, counts
+
 
 def apply_stopwords(tokens, stopwords):
-    """حذف stopword بدون تغییر موقعیت اصلی واژه‌ها."""
-    return [(word, position) for word, position in tokens if word not in stopwords]
+    """stopword ها را حذف می‌کند ولی موقعیت اصلی واژه‌های باقی‌مانده عوض نمی‌شود."""
+    result = []
+    for word, position in tokens:
+        if word not in stopwords:
+            result.append((word, position))
+    return result
 
-def build_index(documents, stopwords=None):
-    """ساخت ایندکس مکانی جداگانه برای عنوان و چکیده."""
-    stopwords = stopwords or set()
-    index = {"title": defaultdict(lambda: defaultdict(list)), "abstract": defaultdict(lambda: defaultdict(list)), "paper_ids": {}, "surface": set()}
-    for document in documents:
-        doc_id = document["docID"]
-        index["paper_ids"][doc_id] = document["paperId"]
-        for field in ["title", "abstract"]:
-            tokens = preprocess(document[field])
-            index["surface"].update(word for word, position in tokens)
-            for word, position in apply_stopwords(tokens, stopwords):
-                index[field][word][doc_id].append(position)
-    return index
 
-def search_and(index, query, field="both"):
-    """جست‌وجوی AND پایه در یک فیلد یا هر دو فیلد."""
-    words = [word for word, position in preprocess(query)]
-    if not words:
-        return []
-    fields = ["title", "abstract"] if field == "both" else [field]
-    answer = None
-    for word in words:
-        found = set()
-        for name in fields:
-            found.update(index[name].get(word, {}).keys())
-        answer = found if answer is None else answer.intersection(found)
-    return [index["paper_ids"][doc_id] for doc_id in sorted(answer)]
+# ---------- stemming و lemmatization با NLTK ----------
+PORTER = None
+LEMMATIZER = None
 
-def save_json(data, path):
-    """ذخیره JSON خوانا."""
-    with open(path, "w", encoding="utf-8") as file:
-        json.dump(data, file, ensure_ascii=False, indent=2)
+
+def stem_word(word):
+    """ریشه‌یابی با Porter stemmer از NLTK."""
+    global PORTER
+    if PORTER is None:
+        download_nltk_data()
+        from nltk.stem import PorterStemmer
+        PORTER = PorterStemmer()
+    return PORTER.stem(word)
+
+
+def lemma_word(word):
+    """lemmatization با WordNet از NLTK (هم حالت اسم و هم فعل امتحان می‌شود و کوتاه‌تر انتخاب می‌شود)."""
+    global LEMMATIZER
+    if LEMMATIZER is None:
+        download_nltk_data()
+        from nltk.stem import WordNetLemmatizer
+        LEMMATIZER = WordNetLemmatizer()
+    noun = LEMMATIZER.lemmatize(word, "n")
+    verb = LEMMATIZER.lemmatize(word, "v")
+    if len(verb) < len(noun):
+        return verb
+    return noun
+
+
+def index_term(word, use_stemming=True):
+    """واژه‌ای که در ایندکس ذخیره می‌شود."""
+    if use_stemming:
+        return stem_word(word)
+    return word
